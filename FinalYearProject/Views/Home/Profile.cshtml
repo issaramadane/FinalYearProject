@@ -1,0 +1,402 @@
+﻿@model FinalYearProject.Models.ProfileViewModel
+
+@{
+    ViewData["Title"] = "Creator Profile";
+}
+
+<style>
+    .profile-wrapper {
+        min-height: calc(100vh - 120px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2.5rem 1rem;
+    }
+
+    .profile-card {
+        background: var(--surface-navy);
+        border: 1px solid var(--border-navy);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 30px 70px -15px rgba(5, 9, 20, 0.9);
+        max-width: 1000px;
+        width: 100%;
+    }
+
+    /* Immersive Cover Banner */
+    .profile-cover-banner {
+        height: 160px;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(230, 184, 92, 0.25)), url('https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+        position: relative;
+        border-bottom: 1px solid var(--border-navy);
+    }
+
+    .profile-avatar-container {
+        position: absolute;
+        bottom: -36px;
+        left: 3.5rem;
+        display: flex;
+        align-items: flex-end;
+        gap: 1.25rem;
+    }
+
+    /* Clickable Avatar Wrapper */
+    .avatar-upload-wrapper {
+        position: relative;
+        cursor: pointer;
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .profile-avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: var(--surface-navy);
+        border: 3px solid var(--accent-gold);
+        color: var(--accent-gold);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        font-weight: 700;
+        overflow: hidden;
+        transition: all 0.2s ease;
+    }
+
+    .avatar-upload-wrapper:hover .profile-avatar {
+        border-color: var(--accent-teal);
+        transform: scale(1.02);
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Sleek Plus Badge Overlay */
+    .avatar-plus-badge {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 28px;
+        height: 28px;
+        background: var(--accent-gold);
+        color: var(--bg-deep-navy);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        font-weight: 800;
+        border: 2px solid var(--surface-navy);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        transition: all 0.2s ease;
+    }
+
+    .avatar-upload-wrapper:hover .avatar-plus-badge {
+        background: var(--accent-teal);
+        transform: scale(1.1);
+    }
+
+    /* Hide default file input completely */
+    #profilePictureInput {
+        display: none;
+    }
+
+    .live-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(10, 17, 40, 0.85);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--border-navy);
+        color: var(--text-light-gray);
+        padding: 0.35rem 0.85rem;
+        border-radius: 50px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        margin-bottom: 6px;
+    }
+
+    .pulse-dot-green {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #22c55e;
+        box-shadow: 0 0 10px #22c55e;
+    }
+
+    .profile-body-content {
+        padding: 4rem 3.5rem 3.5rem 3.5rem;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--accent-gold);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Form Controls */
+    .form-floating > .form-control,
+    .form-select {
+        background-color: var(--bg-deep-navy);
+        border: 1px solid var(--border-navy);
+        color: var(--text-light-gray);
+        border-radius: 12px;
+    }
+
+        .form-floating > .form-control:focus,
+        .form-select:focus {
+            background-color: var(--bg-deep-navy);
+            color: var(--text-light-gray);
+            border-color: var(--accent-teal);
+            box-shadow: 0 0 0 0.2rem rgba(14, 165, 233, 0.18);
+        }
+
+    .form-floating > label {
+        color: var(--text-muted);
+    }
+
+    .form-floating > .form-control:focus ~ label,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label,
+    .form-select:focus ~ label,
+    .form-select:not(:placeholder-shown) ~ label {
+        color: var(--accent-teal);
+    }
+
+    .form-check-input {
+        background-color: var(--bg-deep-navy);
+        border-color: var(--border-navy);
+        width: 1.25em;
+        height: 1.25em;
+    }
+
+        .form-check-input:checked {
+            background-color: var(--accent-teal);
+            border-color: var(--accent-teal);
+        }
+
+    .btn-profile-gold {
+        background: linear-gradient(135deg, var(--accent-gold), #d9a74a);
+        color: #0a1128;
+        font-weight: 700;
+        border: none;
+        border-radius: 12px;
+        padding: 0.95rem;
+        transition: all 0.22s ease;
+    }
+
+        .btn-profile-gold:hover,
+        .btn-profile-gold:focus {
+            background: #f5c96b !important;
+            color: #0a1128 !important;
+            box-shadow: 0 0 25px rgba(230, 184, 92, 0.5);
+            transform: translateY(-1px);
+        }
+
+    textarea.form-control {
+        min-height: 110px;
+    }
+
+    @@media (max-width: 768px) {
+        .profile-body-content {
+            padding: 3rem 1.5rem 2rem 1.5rem;
+        }
+
+        .profile-avatar-container {
+            left: 1.5rem;
+        }
+    }
+</style>
+
+<div class="profile-wrapper">
+    <div class="profile-card">
+        <form asp-action="Profile" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="ProfilePictureUrl" />
+
+            <!-- Immersive Banner & Avatar Header -->
+            <div class="profile-cover-banner">
+                <div class="profile-avatar-container">
+
+                    <!-- Clickable Avatar with Gold Plus Badge -->
+                    <label for="profilePictureInput" class="avatar-upload-wrapper" title="Click to upload profile photo">
+                        <div class="profile-avatar" id="avatarContainer">
+                            @if (!string.IsNullOrEmpty(Model?.ProfilePictureUrl))
+                            {
+                                <img id="avatarPreview" src="@Model.ProfilePictureUrl" alt="Profile Photo" />
+                            }
+                            else
+                            {
+                                <img id="avatarPreview" src="" alt="Profile Photo" style="display: none;" />
+                                <span id="avatarPlaceholder">✦</span>
+                            }
+                        </div>
+                        <div class="avatar-plus-badge">+</div>
+                    </label>
+
+                    <!-- Hidden File Input -->
+                    <input asp-for="ProfilePicture" id="profilePictureInput" type="file" accept=".jpg,.jpeg,.png" />
+
+                    <div>
+                        <div class="live-status-pill">
+                            <span class="pulse-dot-green"></span>
+                            <span>Active Exhibitor</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Form Body -->
+            <div class="profile-body-content">
+
+                @if (TempData["StatusMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                        @TempData["StatusMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+                <span asp-validation-for="ProfilePicture" class="text-danger small d-block mb-3"></span>
+
+                <!-- Section 1: Personal & Brand Info -->
+                <div class="section-title">
+                    <span>👤</span> Personal &amp; Brand Identity
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="form-floating">
+                            <input asp-for="FullName" class="form-control" placeholder="Full Name" />
+                            <label asp-for="FullName">Full Name</label>
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <div class="form-floating">
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="Phone" />
+                            <label asp-for="PhoneNumber">Phone Number</label>
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="form-floating">
+                            <input asp-for="StudioName" class="form-control" placeholder="Studio or Brand Name" />
+                            <label asp-for="StudioName">Studio / Exhibition Brand Name</label>
+                            <span asp-validation-for="StudioName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <div class="form-floating">
+                            <input asp-for="Tagline" class="form-control" placeholder="e.g. Crafting immersive culinary showcases" />
+                            <label asp-for="Tagline">Professional Tagline</label>
+                            <span asp-validation-for="Tagline" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Exhibition Category & Status -->
+                <div class="section-title mt-4">
+                    <span>🎫</span> Exhibition &amp; Availability
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="form-floating">
+                            <select asp-for="MainCategory" class="form-select">
+                                <option value="">Select your primary category...</option>
+                                <option value="Food & Beverages">Food &amp; Beverages</option>
+                                <option value="Art & Galleries">Art &amp; Galleries</option>
+                                <option value="Design & Architecture">Design &amp; Architecture</option>
+                                <option value="Technology & Innovation">Technology &amp; Innovation</option>
+                                <option value="Fashion & Lifestyle">Fashion &amp; Lifestyle</option>
+                                <option value="Live Entertainment">Live Entertainment</option>
+                            </select>
+                            <label asp-for="MainCategory">Main Category</label>
+                            <span asp-validation-for="MainCategory" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <div class="form-floating">
+                            <select asp-for="AvailabilityStatus" class="form-select">
+                                <option value="Available for Bookings">Available for Bookings</option>
+                                <option value="Busy / Fully Booked">Busy / Fully Booked</option>
+                                <option value="Exhibiting Weekends Only">Exhibiting Weekends Only</option>
+                                <option value="Planning New Exhibition">Planning New Exhibition</option>
+                            </select>
+                            <label asp-for="AvailabilityStatus">Availability Status</label>
+                            <span asp-validation-for="AvailabilityStatus" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="PortfolioUrl" class="form-control" placeholder="https://yourwebsite.com" />
+                    <label asp-for="PortfolioUrl">Portfolio / Website URL (Optional)</label>
+                    <span asp-validation-for="PortfolioUrl" class="text-danger small"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <textarea asp-for="Biography" class="form-control" placeholder="Tell visitors about your exhibitions..."></textarea>
+                    <label asp-for="Biography">Biography (Optional)</label>
+                    <span asp-validation-for="Biography" class="text-danger small"></span>
+                </div>
+
+                <!-- Section 3: Preferences -->
+                <div class="section-title mt-4">
+                    <span>⚙️</span> Preferences
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="ReceiveEmailAlerts" class="form-check-input" />
+                    <label class="form-check-label text-muted small ms-2" asp-for="ReceiveEmailAlerts">
+                        Receive instant email notifications when attendees reserve your exhibition slots or booths.
+                    </label>
+                </div>
+
+                <button type="submit" class="w-100 btn btn-lg btn-profile-gold">
+                    Save &amp; Update Profile
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('profilePictureInput').addEventListener('change', function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const preview = document.getElementById('avatarPreview');
+                    const placeholder = document.getElementById('avatarPlaceholder');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    if (placeholder) {
+                        placeholder.style.display = 'none';
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+}

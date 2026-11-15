@@ -1,0 +1,239 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FinalYearProject</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/FinalYearProject.styles.css" asp-append-version="true" />
+
+    <style>
+        :root {
+            --bg-deep-navy: #0a1128;
+            --surface-navy: #101c3d;
+            --border-navy: #1f315e;
+            --accent-teal: #0ea5e9;
+            --accent-gold: #e6b85c;
+            --text-light-gray: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            background-color: var(--bg-deep-navy);
+            color: var(--text-light-gray);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Vertical Sidebar Navigation */
+        .app-sidebar {
+            width: 260px;
+            background-color: var(--surface-navy);
+            border-right: 1px solid var(--border-navy);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand-wrapper {
+            padding: 1.75rem 1.5rem;
+            border-bottom: 1px solid var(--border-navy);
+        }
+
+        .navbar-brand {
+            color: var(--accent-gold) !important;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+            .navbar-brand:hover {
+                color: var(--accent-teal) !important;
+            }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 1.5rem 1rem;
+            margin: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+            .sidebar-nav .nav-link {
+                color: var(--text-muted) !important;
+                padding: 0.75rem 1rem;
+                border-radius: 10px;
+                font-weight: 500;
+                transition: all 0.2s ease;
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                text-decoration: none;
+            }
+
+                .sidebar-nav .nav-link:hover,
+                .sidebar-nav .nav-link.active {
+                    color: var(--text-light-gray) !important;
+                    background-color: rgba(14, 165, 233, 0.1);
+                    border-left: 3px solid var(--accent-teal);
+                }
+
+        .sidebar-footer {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--border-navy);
+            background: rgba(10, 17, 40, 0.4);
+        }
+
+            /* Style _LoginPartial links cleanly inside vertical sidebar */
+            .sidebar-footer .navbar-nav {
+                flex-direction: column !important;
+                gap: 0.5rem;
+            }
+
+            .sidebar-footer .nav-link,
+            .sidebar-footer button {
+                color: var(--text-light-gray) !important;
+                padding: 0.4rem 0;
+                text-align: left;
+                text-decoration: none;
+            }
+
+                .sidebar-footer .nav-link:hover,
+                .sidebar-footer button:hover {
+                    color: var(--accent-gold) !important;
+                }
+
+        /* Main Content Wrapper (Offsets for fixed sidebar) */
+        .app-wrapper {
+            margin-left: 260px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+        }
+
+        footer.footer {
+            background-color: var(--surface-navy);
+            border-top: 1px solid var(--border-navy) !important;
+            color: var(--text-muted) !important;
+            padding: 1.25rem 2rem;
+            margin-top: auto;
+        }
+
+            footer.footer a {
+                color: var(--accent-teal);
+                text-decoration: none;
+            }
+
+                footer.footer a:hover {
+                    text-decoration: underline;
+                }
+
+        .mobile-topbar {
+            display: none;
+        }
+
+        /* Escaped @@media so Razor compiles without error */
+        @@media (max-width: 991.98px) {
+            body {
+                flex-direction: column;
+            }
+
+            .app-sidebar {
+                transform: translateX(-100%);
+            }
+
+                .app-sidebar.show {
+                    transform: translateX(0);
+                }
+
+            .app-wrapper {
+                margin-left: 0;
+            }
+
+            .mobile-topbar {
+                display: flex !important;
+                background-color: var(--surface-navy);
+                border-bottom: 1px solid var(--border-navy);
+                padding: 1rem 1.5rem;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Top Header Bar -->
+    <div class="mobile-topbar">
+        <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+            ✦ Exhibitions &amp; Bookings
+        </a>
+        <button class="btn btn-sm btn-outline-secondary text-light" type="button" onclick="toggleSidebar()">
+            ☰ Menu
+        </button>
+    </div>
+
+    <!-- Vertical Sidebar Navigation -->
+    <nav class="app-sidebar" id="appSidebar">
+        <div class="sidebar-brand-wrapper">
+            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                ✦ Exhibitions &amp; Bookings
+            </a>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">🏠 Home</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">🎫 Exhibitions</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Profile">👤 Profile</a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <partial name="_LoginPartial" />
+        </div>
+    </nav>
+
+    <!-- Main Page Content Holder -->
+    <div class="app-wrapper">
+        <main role="main">
+            @RenderBody()
+        </main>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('appSidebar').classList.toggle('show');
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

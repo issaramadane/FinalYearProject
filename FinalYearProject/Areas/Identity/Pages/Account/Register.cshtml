@@ -1,0 +1,447 @@
+﻿@page
+@model RegisterModel
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<style>
+    .register-wrapper {
+        min-height: calc(100vh - 120px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .register-card {
+        background: var(--surface-navy);
+        border: 1px solid var(--border-navy);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 28px 60px -15px rgba(5, 9, 20, 0.85);
+        max-width: 1100px;
+        width: 100%;
+    }
+
+    /* Left Form Panel */
+    .register-form-panel {
+        padding: 3.5rem 3.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .eyebrow-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        color: var(--accent-gold);
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 0.65rem;
+    }
+
+    .register-title {
+        font-size: 1.9rem;
+        font-weight: 700;
+        color: var(--text-light-gray);
+        margin-bottom: 0.4rem;
+        letter-spacing: -0.01em;
+    }
+
+    .register-subtitle {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+        margin-bottom: 1.75rem;
+    }
+
+    /* 3-Step Onboarding Strip */
+    .onboarding-steps {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(10, 17, 40, 0.65);
+        border: 1px solid var(--border-navy);
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1.75rem;
+        gap: 0.5rem;
+    }
+
+    .step-chip {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+        .step-chip.active {
+            color: var(--text-light-gray);
+        }
+
+    .step-num {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        font-weight: 700;
+        background: rgba(14, 165, 233, 0.15);
+        color: var(--accent-teal);
+        border: 1px solid rgba(14, 165, 233, 0.35);
+    }
+
+    .step-chip.active .step-num {
+        background: var(--accent-gold);
+        color: #0a1128;
+        border-color: var(--accent-gold);
+    }
+
+    .step-connector {
+        flex: 1;
+        height: 1px;
+        background: var(--border-navy);
+        max-width: 24px;
+    }
+
+    /* Inputs */
+    .form-floating > .form-control {
+        background-color: var(--bg-deep-navy);
+        border: 1px solid var(--border-navy);
+        color: var(--text-light-gray);
+        border-radius: 10px;
+    }
+
+        .form-floating > .form-control:focus {
+            background-color: var(--bg-deep-navy);
+            color: var(--text-light-gray);
+            border-color: var(--accent-teal);
+            box-shadow: 0 0 0 0.2rem rgba(14, 165, 233, 0.18);
+        }
+
+    .form-floating > label {
+        color: var(--text-muted);
+    }
+
+    .form-floating > .form-control:focus ~ label,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label {
+        color: var(--accent-teal);
+    }
+
+    /* Primary Button with Gold Hover Glow */
+    .btn-register-gold {
+        background: linear-gradient(135deg, var(--accent-gold), #d9a74a);
+        color: #0a1128;
+        font-weight: 700;
+        border: none;
+        border-radius: 10px;
+        padding: 0.9rem;
+        transition: all 0.22s ease;
+    }
+
+        .btn-register-gold:hover,
+        .btn-register-gold:focus {
+            background: #f5c96b !important;
+            color: #0a1128 !important;
+            box-shadow: 0 0 22px rgba(230, 184, 92, 0.5);
+            transform: translateY(-1px);
+        }
+
+    .btn-external {
+        background-color: var(--bg-deep-navy);
+        border: 1px solid var(--border-navy);
+        color: var(--text-light-gray);
+        border-radius: 10px;
+        padding: 0.65rem 1rem;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+    }
+
+        .btn-external:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+    /* Animated Sign-In Link */
+    .auth-link-highlight {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        color: var(--accent-teal);
+        font-weight: 600;
+        text-decoration: none;
+        padding-bottom: 2px;
+        transition: color 0.25s ease, transform 0.25s ease;
+    }
+
+        .auth-link-highlight::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--accent-gold);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .auth-link-highlight:hover {
+            color: var(--accent-gold);
+            transform: translateY(-1px);
+        }
+
+            .auth-link-highlight:hover::after {
+                transform: scaleX(1);
+                transform-origin: left;
+            }
+
+        .auth-link-highlight .link-arrow {
+            display: inline-block;
+            transition: transform 0.25s ease;
+        }
+
+        .auth-link-highlight:hover .link-arrow {
+            transform: translateX(4px);
+        }
+
+    /* Right Visual Gallery Panel */
+    .gallery-showcase-panel {
+        background: radial-gradient(circle at top right, rgba(14, 165, 233, 0.14), transparent 55%), radial-gradient(circle at bottom left, rgba(230, 184, 92, 0.14), transparent 55%), #0c1530;
+        border-left: 1px solid var(--border-navy);
+        padding: 3.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .mosaic-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        grid-template-rows: 155px 155px;
+        gap: 0.9rem;
+    }
+
+    .mosaic-tile {
+        border-radius: 14px;
+        overflow: hidden;
+        position: relative;
+        border: 1px solid var(--border-navy);
+        transition: transform 0.35s ease, border-color 0.35s ease;
+    }
+
+        .mosaic-tile:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-gold);
+        }
+
+        .mosaic-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.85) contrast(1.05);
+            transition: transform 0.5s ease;
+        }
+
+        .mosaic-tile:hover img {
+            transform: scale(1.05);
+        }
+
+    .mosaic-tall {
+        grid-row: span 2;
+    }
+
+    .mosaic-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(10, 17, 40, 0.85), transparent 55%);
+        display: flex;
+        align-items: flex-end;
+        padding: 1rem;
+    }
+
+    .mosaic-tag {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent-gold);
+        background: rgba(10, 17, 40, 0.8);
+        border: 1px solid rgba(230, 184, 92, 0.35);
+        padding: 0.25rem 0.65rem;
+        border-radius: 50px;
+    }
+
+    .gallery-caption-block {
+        margin-top: 2rem;
+    }
+
+    .gallery-heading {
+        font-size: 1.65rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--text-light-gray);
+    }
+
+        .gallery-heading span {
+            color: var(--accent-teal);
+        }
+
+    .gallery-text {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-top: 0.6rem;
+        margin-bottom: 0;
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        margin: 1.35rem 0;
+    }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--border-navy);
+        }
+
+        .divider:not(:empty)::before {
+            margin-right: .75em;
+        }
+
+        .divider:not(:empty)::after {
+            margin-left: .75em;
+        }
+</style>
+
+<div class="register-wrapper">
+    <div class="register-card row g-0">
+
+        <!-- Left Form Panel -->
+        <div class="col-lg-6 register-form-panel">
+            <div class="eyebrow-tag">
+                <span>✦</span> New Membership
+            </div>
+            <h1 class="register-title">Create Your Account</h1>
+            <p class="register-subtitle">Set up your profile to start reserving exhibitions and venues.</p>
+
+            <!-- 3-Step Visual Journey -->
+            <div class="onboarding-steps">
+                <div class="step-chip active">
+                    <span class="step-num">1</span>
+                    <span>Profile</span>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step-chip">
+                    <span class="step-num">2</span>
+                    <span>Discover</span>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step-chip">
+                    <span class="step-num">3</span>
+                    <span>Book Pass</span>
+                </div>
+            </div>
+
+            <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                    <label asp-for="Input.Email">Email address</label>
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                    <label asp-for="Input.Password">Create Password</label>
+                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                </div>
+
+                <div class="form-floating mb-4">
+                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                    <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                </div>
+
+                <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-register-gold">
+                    Create Free Account
+                </button>
+            </form>
+
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <div class="divider">or register with</div>
+                <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="d-grid gap-2">
+                    @foreach (var provider in Model.ExternalLogins!)
+                    {
+                        <button type="submit" class="btn btn-external" name="provider" value="@provider.Name" title="Register using your @provider.DisplayName account">
+                            Continue with @provider.DisplayName
+                        </button>
+                    }
+                </form>
+            }
+
+            <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 text-center">
+                <p class="mb-0 small text-muted">
+                    Already a member?
+                    <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="auth-link-highlight">
+                        Sign in to portal <span class="link-arrow">&rarr;</span>
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Visual Mosaic Panel -->
+        <div class="col-lg-6 gallery-showcase-panel d-none d-lg-flex">
+            <div class="mosaic-grid">
+                <div class="mosaic-tile mosaic-tall">
+                    <img src="https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=800&q=80" alt="Art Gallery Exhibition" />
+                    <div class="mosaic-overlay">
+                        <span class="mosaic-tag">Galleries</span>
+                    </div>
+                </div>
+                <div class="mosaic-tile">
+                    <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=600&q=80" alt="Design Expo Hall" />
+                    <div class="mosaic-overlay">
+                        <span class="mosaic-tag">Expos</span>
+                    </div>
+                </div>
+                <div class="mosaic-tile">
+                    <img src="https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=600&q=80" alt="VIP Venue Access" />
+                    <div class="mosaic-overlay">
+                        <span class="mosaic-tag">VIP Access</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gallery-caption-block">
+                <h2 class="gallery-heading">
+                    Step Inside Curated <span>Worlds &amp; Venues</span>.
+                </h2>
+                <p class="gallery-text">
+                    One membership unlocks seamless booth reservations, digital passes, and priority entry.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

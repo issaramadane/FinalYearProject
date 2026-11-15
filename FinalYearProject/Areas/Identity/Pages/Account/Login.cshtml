@@ -1,0 +1,371 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<style>
+    .exhibition-auth-wrapper {
+        min-height: calc(100vh - 120px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .auth-card {
+        background: var(--surface-navy);
+        border: 1px solid var(--border-navy);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(5, 9, 20, 0.8);
+        max-width: 1050px;
+        width: 100%;
+    }
+
+    /* Left Showcase Panel */
+    .showcase-panel {
+        background: linear-gradient(145deg, rgba(16, 28, 61, 0.9), rgba(10, 17, 40, 0.95)), url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80') center/cover no-repeat;
+        padding: 3.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-right: 1px solid var(--border-navy);
+    }
+
+    .brand-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(14, 165, 233, 0.12);
+        border: 1px solid rgba(14, 165, 233, 0.35);
+        color: var(--accent-teal);
+        padding: 0.4rem 0.9rem;
+        border-radius: 50px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        width: fit-content;
+    }
+
+    .showcase-title {
+        font-size: 2.3rem;
+        font-weight: 700;
+        line-height: 1.18;
+        margin-top: 1.5rem;
+        color: var(--text-light-gray);
+    }
+
+        .showcase-title span {
+            color: var(--accent-gold);
+        }
+
+    .showcase-subtitle {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin-top: 0.85rem;
+    }
+
+    /* Minimal Live Venue Pulse Pill */
+    .venue-pulse-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        background: rgba(10, 17, 40, 0.7);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--border-navy);
+        padding: 0.6rem 1.1rem;
+        border-radius: 50px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--text-light-gray);
+        width: fit-content;
+    }
+
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--accent-teal);
+        box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.7);
+        animation: livePulse 2s infinite;
+    }
+
+    @@keyframes livePulse {
+        0% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.7);
+        }
+
+        70% {
+            transform: scale(1);
+            box-shadow: 0 0 0 8px rgba(14, 165, 233, 0);
+        }
+
+        100% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(14, 165, 233, 0);
+        }
+    }
+
+    /* Right Form Panel */
+    .form-panel {
+        padding: 3.5rem 3rem;
+    }
+
+    .form-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.4rem;
+        color: var(--text-light-gray);
+    }
+
+    .form-subtitle {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+        margin-bottom: 2rem;
+    }
+
+    /* Inputs mapped to Deep Navy / Light Gray */
+    .form-floating > .form-control {
+        background-color: var(--bg-deep-navy);
+        border: 1px solid var(--border-navy);
+        color: var(--text-light-gray);
+        border-radius: 10px;
+    }
+
+        .form-floating > .form-control:focus {
+            background-color: var(--bg-deep-navy);
+            color: var(--text-light-gray);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 0.2rem rgba(230, 184, 92, 0.18);
+        }
+
+    .form-floating > label {
+        color: var(--text-muted);
+    }
+
+    .form-floating > .form-control:focus ~ label,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label {
+        color: var(--accent-gold);
+    }
+
+    .form-check-input {
+        background-color: var(--bg-deep-navy);
+        border-color: var(--border-navy);
+    }
+
+        .form-check-input:checked {
+            background-color: var(--accent-teal);
+            border-color: var(--accent-teal);
+        }
+
+    /* Warm Gold Primary Button */
+    .btn-gold {
+        background-color: var(--accent-gold);
+        color: #0a1128;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        padding: 0.85rem;
+        transition: all 0.2s ease;
+    }
+
+        .btn-gold:hover,
+        .btn-gold:focus {
+            background-color: #f5c96b !important;
+            color: #0a1128 !important;
+            box-shadow: 0 0 20px rgba(230, 184, 92, 0.5);
+            transform: translateY(-1px);
+        }
+
+    .btn-external {
+        background-color: var(--bg-deep-navy);
+        border: 1px solid var(--border-navy);
+        color: var(--text-light-gray);
+        border-radius: 10px;
+        padding: 0.65rem 1rem;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+    }
+
+        .btn-external:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+    .auth-link {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.86rem;
+        transition: color 0.2s;
+    }
+
+        .auth-link:hover {
+            color: var(--accent-teal);
+        }
+
+    /* Animated Create Account Link */
+    .auth-link-highlight {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        color: var(--accent-teal);
+        font-weight: 600;
+        text-decoration: none;
+        padding-bottom: 2px;
+        transition: color 0.25s ease, transform 0.25s ease;
+    }
+
+        .auth-link-highlight::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--accent-gold);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .auth-link-highlight:hover {
+            color: var(--accent-gold);
+            transform: translateY(-1px);
+        }
+
+            .auth-link-highlight:hover::after {
+                transform: scaleX(1);
+                transform-origin: left;
+            }
+
+        .auth-link-highlight .link-arrow {
+            display: inline-block;
+            transition: transform 0.25s ease;
+        }
+
+        .auth-link-highlight:hover .link-arrow {
+            transform: translateX(4px);
+        }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        margin: 1.5rem 0;
+    }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--border-navy);
+        }
+
+        .divider:not(:empty)::before {
+            margin-right: .75em;
+        }
+
+        .divider:not(:empty)::after {
+            margin-left: .75em;
+        }
+</style>
+
+<div class="exhibition-auth-wrapper">
+    <div class="auth-card row g-0">
+
+        <!-- Left Showcase Panel -->
+        <div class="col-lg-6 showcase-panel d-none d-lg-flex">
+            <div>
+                <div class="brand-badge">
+                    <span>✦</span> Exhibitions &amp; Bookings
+                </div>
+                <h1 class="showcase-title">
+                    From planning to booking, everything starts <span>Here</span>.
+                </h1>
+                <p class="showcase-subtitle">
+                    Discover, book, and unlock exclusive entry in seconds.
+                </p>
+            </div>
+
+            <!-- Live Venue Pulse Pill -->
+            <div class="venue-pulse-pill">
+                <span class="pulse-dot"></span>
+                <span>Instant Seat &amp; Booth Booking</span>
+            </div>
+        </div>
+
+        <!-- Right Form Panel -->
+        <div class="col-lg-6 form-panel">
+            <h2 class="form-title">Member Sign In</h2>
+            <p class="form-subtitle">Enter your credentials to manage your bookings and passes.</p>
+
+            <form id="account" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                    <label asp-for="Input.Email">Email address</label>
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
+                    <label asp-for="Input.Password">Password</label>
+                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" asp-for="Input.RememberMe" />
+                        <label class="form-check-label text-muted small" asp-for="Input.RememberMe">
+                            @Html.DisplayNameFor(m => m.Input.RememberMe)
+                        </label>
+                    </div>
+                    <a id="forgot-password" asp-page="./ForgotPassword" class="auth-link">Forgot password?</a>
+                </div>
+
+                <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-gold">
+                    Sign In to Portal
+                </button>
+            </form>
+
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <div class="divider">or continue with</div>
+                <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="d-grid gap-2">
+                    @foreach (var provider in Model.ExternalLogins!)
+                    {
+                        <button type="submit" class="btn btn-external" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">
+                            Continue with @provider.DisplayName
+                        </button>
+                    }
+                </form>
+            }
+
+            <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 text-center">
+                <p class="mb-2 small text-muted">
+                    New to the platform?
+                    <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="auth-link-highlight">
+                        Create an account <span class="link-arrow">&rarr;</span>
+                    </a>
+                </p>
+                <p class="mb-0">
+                    <a id="resend-confirmation" asp-page="./ResendEmailConfirmation" class="auth-link small">Resend email confirmation</a>
+                </p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
