@@ -1,0 +1,11 @@
+﻿@model FinalYearProject.Models.ExhibitionBooth
+@{
+    var ex = ViewBag.Exhibition as FinalYearProject.Models.Exhibition;
+}
+<div style="max-width:520px;margin:0 auto;padding:3rem 1rem;text-align:center">
+    <div style="font-size:64px">✅</div>
+    <h1 style="color:#15803D">Payment Successful!</h1>
+    <p style="color:#77847F">You booked <b>Booth @Model.BoothNumber</b> in <b>@ex?.Name</b> for <b>$@Model.Price</b></p>
+    <a asp-controller="FloorPlan" asp-action="MyBookings" style="display:inline-block;background:#263F46;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700">📅 View My Bookings</a>
+    <a asp-controller="Exhibition" asp-action="Explore" style="display:inline-block;margin-left:8px;background:#fff;border:1px solid #E5E4DC;color:#263F46;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700">Back to Explore</a>
+</div>

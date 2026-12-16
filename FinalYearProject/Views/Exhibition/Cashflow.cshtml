@@ -1,0 +1,223 @@
+﻿@model List<FinalYearProject.Models.CashflowRowViewModel>
+@{
+    ViewData["Title"] = "Cashflow";
+    double totalAssets = ViewBag.TotalAssets ?? 0;
+    double totalLiabilities = ViewBag.TotalLiabilities ?? 0;
+    double totalNet = ViewBag.TotalNet ?? 0;
+    double myBookingsPaid = ViewBag.MyBookingsPaid ?? 0;
+    double maxVal = Math.Max(totalAssets, totalLiabilities);
+    if (maxVal == 0) maxVal = 1;
+    double assetsPct = totalAssets / maxVal * 100;
+    double liabPct = totalLiabilities / maxVal * 100;
+}
+<style>
+    body {
+        background: #F5F1E9;
+    }
+
+    .cf-page {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+    }
+
+    .btn-back {
+        display: inline-block;
+        margin: 1rem 0;
+        color: #263F46;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .cf-top {
+        background: #263F46;
+        color: #fff;
+        border-radius: 16px;
+        padding: 1.8rem;
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+        .cf-top small {
+            color: #DCE5DF;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .cf-top h1 {
+            color: #fff;
+            font-size: 40px;
+            margin: 8px 0 0;
+        }
+
+            .cf-top h1 span {
+                color: #C49A58;
+            }
+
+        .cf-top p {
+            color: #DCE5DF;
+            margin: 8px 0 0;
+            font-size: 13px;
+        }
+
+    .cf-box {
+        background: #fff;
+        border: 1px solid #E5E4DC;
+        border-radius: 16px;
+        padding: 1.4rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .cf-bar-row {
+        margin-bottom: 14px;
+    }
+
+        .cf-bar-row label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+    .cf-bar-bg {
+        background: #F0EDE6;
+        border-radius: 20px;
+        height: 26px;
+        overflow: hidden;
+    }
+
+    .cf-bar-fill {
+        height: 100%;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 10px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .cf-card {
+        background: #fff;
+        border: 1px solid #E5E4DC;
+        border-radius: 14px;
+        padding: 1.3rem 1.4rem;
+        margin-bottom: 12px;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+
+        .cf-card:hover {
+            border-color: #C49A58;
+            box-shadow: 0 8px 20px rgba(38,63,70,.08);
+        }
+
+        .cf-card h3 {
+            margin: 0 0 4px;
+            color: #263F46;
+            font-size: 17px;
+        }
+
+        .cf-card small {
+            color: #77847F;
+            font-size: 13px;
+        }
+
+    .cf-vals {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 10px;
+        margin-top: 12px;
+        text-align: center;
+    }
+
+        .cf-vals div {
+            background: #F8F6F0;
+            border-radius: 10px;
+            padding: 10px 6px;
+        }
+
+        .cf-vals small {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        .cf-vals b {
+            font-size: 16px;
+        }
+
+    .empty {
+        background: #fff;
+        border: 1px solid #E5E4DC;
+        border-radius: 14px;
+        padding: 2rem;
+        text-align: center;
+        color: #77847F;
+    }
+</style>
+
+<div class="cf-page">
+    <a asp-controller="Exhibition" asp-action="Index" class="btn-back">← Back</a>
+
+    <div class="cf-top">
+        <small>📊 Cashflow - Assets vs Liabilities</small>
+        <h1><span>$</span>@totalNet.ToString("N0")</h1>
+        <p>Net Cashflow = Assets - Liabilities &nbsp;•&nbsp; @Model.Count exhibitions</p>
+    </div>
+
+    <!-- CHART - ALL COMBINED -->
+    <div class="cf-box">
+        <h3 style="margin:0 0 14px;color:#263F46">📊 All Combined</h3>
+        <div class="cf-bar-row">
+            <label><span style="color:#15803D">💚 Assets (Income)</span><b style="color:#15803D">$@totalAssets.ToString("N0")</b></label>
+            <div class="cf-bar-bg"><div class="cf-bar-fill" style="width:@assetsPct.ToString("N0")%;background:#15803D">@assetsPct.ToString("N0")%</div></div>
+        </div>
+        <div class="cf-bar-row">
+            <label><span style="color:#DC2626">🔴 Liabilities (Expenses)</span><b style="color:#DC2626">$@totalLiabilities.ToString("N0")</b></label>
+            <div class="cf-bar-bg"><div class="cf-bar-fill" style="width:@liabPct.ToString("N0")%;background:#DC2626">@liabPct.ToString("N0")%</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:#77847F;border-top:1px solid #F0EDE6;padding-top:10px">
+            <span>📅 My bookings paid to others: $@myBookingsPaid.ToString("N0") (@ViewBag.MyBookingCount booking(s)) - included in Liabilities</span>
+            <b style="color:@(totalNet >= 0 ? "#15803D" : "#DC2626")">Net: $@totalNet.ToString("N0")</b>
+        </div>
+    </div>
+
+    <!-- PER EXHIBITION -->
+    @if (Model.Any())
+    {
+        @foreach (var row in Model)
+        {
+            double maxRow = Math.Max(row.Assets, row.Liabilities);
+            if (maxRow == 0) maxRow = 1;
+            <a asp-controller="Exhibition" asp-action="Expenses" asp-route-id="@row.ExhibitionId" class="cf-card">
+                <h3>@row.ExhibitionName</h3>
+                <small>📍 @row.Location • @row.StartDate.ToString("dd MMM yyyy") • @row.RoomArea m² • @row.BoothCount booths • @row.BookedCount booked</small>
+                <div class="cf-bar-row" style="margin-top:12px">
+                    <label><span style="color:#15803D">Assets</span><b style="color:#15803D">$@row.Assets.ToString("N0")</b></label>
+                    <div class="cf-bar-bg"><div class="cf-bar-fill" style="width:@((row.Assets / maxRow * 100).ToString("N0"))%;background:#15803D"></div></div>
+                </div>
+                <div class="cf-bar-row">
+                    <label><span style="color:#DC2626">Liabilities</span><b style="color:#DC2626">$@row.Liabilities.ToString("N0")</b></label>
+                    <div class="cf-bar-bg"><div class="cf-bar-fill" style="width:@((row.Liabilities / maxRow * 100).ToString("N0"))%;background:#DC2626"></div></div>
+                </div>
+                <div class="cf-vals">
+                    <div><small style="color:#15803D">Assets</small><b style="color:#15803D">$@row.Assets.ToString("N0")</b></div>
+                    <div><small style="color:#DC2626">Liabilities</small><b style="color:#DC2626">$@row.Liabilities.ToString("N0")</b></div>
+                    <div style="background:@(row.Net >= 0 ? "#D9F2E4" : "#FEE2E2")"><small>Net</small><b style="color:@(row.Net >= 0 ? "#15803D" : "#DC2626")">$@row.Net.ToString("N0")</b></div>
+                </div>
+            </a>
+        }
+    }
+    else
+    {
+        <div class="empty"><div style="font-size:2.5rem">📊</div><p>No exhibitions yet.</p></div>
+    }
+</div>

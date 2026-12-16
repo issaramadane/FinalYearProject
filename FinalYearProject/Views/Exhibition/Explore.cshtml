@@ -1,0 +1,489 @@
+﻿@model IEnumerable<FinalYearProject.Models.Exhibition>
+@using System
+@using System.Linq
+@{
+    ViewData["Title"] = "Explore";
+    var exhibitions = Model?.ToList() ?? new List<FinalYearProject.Models.Exhibition>();
+    var now = DateTime.Now;
+    var likeCounts = ViewBag.LikeCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+    var myLikes = ViewBag.MyLikes as List<int> ?? new List<int>();
+    var allComments = ViewBag.Comments as List<FinalYearProject.Models.ExhibitionComment> ?? new List<FinalYearProject.Models.ExhibitionComment>();
+    var creatorProfiles = ViewBag.CreatorProfiles as Dictionary<string, FinalYearProject.Models.CreatorProfile> ?? new Dictionary<string, FinalYearProject.Models.CreatorProfile>();
+}
+<style>
+    body {
+        background: #F5F1E9;
+    }
+
+    .feed-page {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+    }
+
+    .feed-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+        .feed-header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #263F46;
+            margin: 0;
+        }
+
+        .feed-header p {
+            color: #77847F;
+            margin: .5rem 0 0;
+        }
+
+        .feed-header .pill {
+            display: inline-block;
+            background: #263F46;
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+    .feed-card {
+        background: #fff;
+        border: 1px solid #E5E4DC;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(38,63,70,.06);
+    }
+
+    .feed-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+    }
+
+    .feed-top-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .feed-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #DCE5DF;
+        color: #263F46;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 18px;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+        .feed-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .feed-user {
+        min-width: 0;
+    }
+
+        .feed-user b {
+            display: block;
+            color: #263F46;
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .feed-user small {
+            color: #77847F;
+            font-size: 12px;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+    .feed-status {
+        margin-left: auto;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .status-active {
+        background: #D9F2E4;
+        color: #237A4B;
+    }
+
+    .status-upcoming {
+        background: #F8EBD4;
+        color: #966B25;
+    }
+
+    .status-ended {
+        background: #E9ECEF;
+        color: #647078;
+    }
+
+    .feed-image {
+        width: 100%;
+        height: 380px;
+        background: #DCE5DF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        position: relative;
+    }
+
+        .feed-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .feed-image .placeholder {
+            font-size: 5rem;
+        }
+
+        .feed-image .floor-badge {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: rgba(0,0,0,.7);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+    .feed-actions {
+        display: flex;
+        gap: 10px;
+        padding: 14px 16px 0;
+    }
+
+        .feed-actions a, .feed-actions button {
+            border: none;
+            background: #f1f5f9;
+            padding: 10px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            color: #263F46;
+        }
+
+        .feed-actions .primary {
+            background: #263F46;
+            color: #fff;
+            flex: 1;
+            text-align: center;
+        }
+
+            .feed-actions .primary:hover {
+                background: #C49A58;
+                color: #172B35;
+            }
+
+        .feed-actions .liked {
+            background: #fee2e2 !important;
+            color: #dc2626 !important;
+        }
+
+    .feed-content {
+        padding: 14px 16px 10px;
+    }
+
+        .feed-content h3 {
+            margin: 0 0 6px;
+            color: #263F46;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .feed-content p {
+            color: #77847F;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0 0 10px;
+        }
+
+    .feed-meta {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        color: #77847F;
+        font-size: 13px;
+    }
+
+    .likes-line {
+        padding: 0 16px;
+        font-weight: 700;
+        color: #263F46;
+        font-size: 14px;
+    }
+
+    .comments-section {
+        padding: 10px 16px 6px;
+    }
+
+    .comment-row {
+        display: flex;
+        gap: 10px;
+        padding: 6px 0;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .comment-link {
+        display: flex;
+        gap: 10px;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .comment-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #DCE5DF;
+        color: #263F46;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 12px;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+        .comment-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .comment-row b {
+        color: #263F46;
+    }
+
+    .comment-row small {
+        color: #77847F;
+        font-size: 11px;
+        display: block;
+    }
+
+    .comment-text {
+        color: #26363A;
+    }
+
+    .feed-comments {
+        border-top: 1px solid #E5E4DC;
+        padding: 12px 16px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+        .feed-comments input {
+            flex: 1;
+            border: 1px solid #E5E4DC;
+            border-radius: 20px;
+            padding: 9px 14px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .feed-comments button {
+            background: #263F46;
+            color: #fff;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+    .empty-feed {
+        background: #fff;
+        border: 1px solid #E5E4DC;
+        border-radius: 20px;
+        padding: 3rem 1.5rem;
+        text-align: center;
+    }
+
+    @@media(max-width:650px) {
+        .feed-image {
+            height: 260px;
+        }
+
+        .feed-page {
+            padding: 1rem .8rem 3rem;
+        }
+    }
+</style>
+
+<div class="feed-page">
+    <div class="feed-header">
+        <h1>🌍 Explore</h1>
+        <p>Published exhibitions from all organizers. Scroll down to discover more.</p>
+        <span class="pill">@exhibitions.Count published exhibitions</span>
+    </div>
+
+    @if (exhibitions.Any())
+    {
+        @foreach (var exhibition in exhibitions)
+        {
+            var status = exhibition.StartDate <= now && exhibition.EndDate >= now ? "Active" : exhibition.StartDate > now ? "Upcoming" : "Ended";
+            var statusClass = status == "Active" ? "status-active" : status == "Upcoming" ? "status-upcoming" : "status-ended";
+            var likeCount = likeCounts.ContainsKey(exhibition.Id) ? likeCounts[exhibition.Id] : 0;
+            var iLiked = myLikes.Contains(exhibition.Id);
+            var comments = allComments.Where(c => c.ExhibitionId == exhibition.Id).ToList();
+
+            // ===== OWNER - from CreatorProfile =====
+            creatorProfiles.TryGetValue(exhibition.UserId, out var ownerProfile);
+            var ownerName = ownerProfile?.FullName ?? exhibition.Name;
+            var ownerPic = ownerProfile?.ProfilePictureUrl;
+            var ownerStudio = ownerProfile?.StudioName;
+            var ownerFirstLetter = !string.IsNullOrWhiteSpace(ownerName) ? ownerName.Substring(0, 1).ToUpper() : "M";
+
+            <article class="feed-card">
+                @* TOP - Owner pic + name, clickable to profile *@
+                <div class="feed-top">
+                    <a asp-controller="Profile" asp-action="Index" asp-route-userId="@exhibition.UserId" class="feed-top-link">
+                        <div class="feed-avatar">
+                            @if (!string.IsNullOrWhiteSpace(ownerPic))
+                            {
+                                <img src="@ownerPic" alt="@ownerName" />
+                            }
+                            else
+                            {
+                                @ownerFirstLetter
+                            }
+                        </div>
+                        <div class="feed-user">
+                            <b>@ownerName</b>
+                            <small>@(!string.IsNullOrWhiteSpace(ownerStudio) ? ownerStudio + " • " : "")Published exhibition • @exhibition.StartDate.ToString("dd MMM yyyy")</small>
+                        </div>
+                    </a>
+                    <span class="feed-status @statusClass">@status</span>
+                </div>
+
+                <div class="feed-image">
+                    @if (!string.IsNullOrWhiteSpace(exhibition.ImageUrl))
+                    {
+                        <img src="@exhibition.ImageUrl" alt="@exhibition.Name" />
+                    }
+                    else
+                    {
+                        <div class="placeholder">🎨</div>
+                    }
+                    <span class="floor-badge">🗺️ Floor Plan Available - Tap to view</span>
+                </div>
+
+                <div class="feed-actions">
+                    <a asp-controller="FloorPlan" asp-action="Index" asp-route-id="@exhibition.Id" asp-route-view="true" class="primary">🗺️ View Floor Plan</a>
+                    @* LIKE - pure form, no JS *@
+                    <form asp-controller="Exhibition" asp-action="ToggleLike" method="post" style="margin:0">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="exhibitionId" value="@exhibition.Id" />
+                        <button type="submit" class="@(iLiked ? "liked" : "")">@(iLiked ? "❤️" : "🤍") @likeCount</button>
+                    </form>
+                    <a href="#comments-@exhibition.Id" style="display:flex;align-items:center">💬 @comments.Count</a>
+                </div>
+
+                <div class="feed-content">
+                    <h3>@exhibition.Name</h3>
+                    @if (!string.IsNullOrWhiteSpace(exhibition.Description))
+                    {
+                        <p>@exhibition.Description</p>
+                    }
+                    <div class="feed-meta">
+                        <span>📍 @exhibition.Location</span>
+                        <span>📅 @exhibition.StartDate.ToString("dd MMM yyyy")</span>
+                        <span>🕒 @exhibition.StartDate.ToString("hh:mm tt") - @exhibition.EndDate.ToString("hh:mm tt")</span>
+                    </div>
+                </div>
+
+                @if (likeCount > 0)
+                {
+                    <div class="likes-line">❤️ Liked by @likeCount @(likeCount == 1 ? "person" : "people")</div>
+                }
+
+                @* COMMENTS - with commenter pic + name, clickable to profile *@
+                <div class="comments-section" id="comments-@exhibition.Id">
+                    @if (comments.Any())
+                    {
+                        @foreach (var c in comments)
+                        {
+                            creatorProfiles.TryGetValue(c.UserId, out var commenterProfile);
+                            var commenterPic = commenterProfile?.ProfilePictureUrl;
+                            // Use CreatorProfile FullName if available, else stored UserName
+                            var commenterName = commenterProfile?.FullName ?? c.UserName;
+                            var commenterLetter = !string.IsNullOrWhiteSpace(commenterName) ? commenterName.Substring(0, 1).ToUpper() : "U";
+
+                            <div class="comment-row">
+                                <a asp-controller="Profile" asp-action="Index" asp-route-userId="@c.UserId" class="comment-link">
+                                    <div class="comment-avatar">
+                                        @if (!string.IsNullOrWhiteSpace(commenterPic))
+                                        {
+                                            <img src="@commenterPic" alt="@commenterName" />
+                                        }
+                                        else
+                                        {
+                                            @commenterLetter
+                                        }
+                                    </div>
+                                    <div>
+                                        <b>@commenterName</b> <span class="comment-text">@c.Text</span>
+                                        <small>@c.CreatedAt.ToString("dd MMM, hh:mm tt")</small>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p style="color:#77847F;font-size:13px;margin:0">No comments yet - be the first to comment!</p>
+                    }
+                </div>
+
+                @* Add comment - pure form, no JS *@
+                <form asp-controller="Exhibition" asp-action="AddComment" method="post" class="feed-comments">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="exhibitionId" value="@exhibition.Id" />
+                    <input name="text" placeholder="Add a comment..." required />
+                    <button type="submit">Post</button>
+                </form>
+            </article>
+        }
+    }
+    else
+    {
+        <div class="empty-feed">
+            <div style="font-size:3rem">🌍</div>
+            <h3>No published exhibitions yet</h3>
+            <p>When organizers click Publish, their exhibitions will appear here in the feed.</p>
+            <a asp-controller="Exhibition" asp-action="Index" style="display:inline-block;margin-top:12px;background:#263F46;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700">Go to My Exhibitions</a>
+        </div>
+    }
+</div>

@@ -1,9 +1,7 @@
 ﻿@model FinalYearProject.Models.ProfileViewModel
-
 @{
     ViewData["Title"] = "Creator Profile";
 }
-
 <style>
     .profile-wrapper {
         min-height: calc(100vh - 120px);
@@ -23,7 +21,6 @@
         width: 100%;
     }
 
-    /* Immersive Cover Banner */
     .profile-cover-banner {
         height: 160px;
         background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(230, 184, 92, 0.25)), url('https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
@@ -40,7 +37,6 @@
         gap: 1.25rem;
     }
 
-    /* Clickable Avatar Wrapper */
     .avatar-upload-wrapper {
         position: relative;
         cursor: pointer;
@@ -63,21 +59,14 @@
         font-size: 2.2rem;
         font-weight: 700;
         overflow: hidden;
-        transition: all 0.2s ease;
     }
 
-    .avatar-upload-wrapper:hover .profile-avatar {
-        border-color: var(--accent-teal);
-        transform: scale(1.02);
-    }
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
-    .profile-avatar img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    /* Sleek Plus Badge Overlay */
     .avatar-plus-badge {
         position: absolute;
         bottom: 0;
@@ -94,15 +83,8 @@
         font-weight: 800;
         border: 2px solid var(--surface-navy);
         box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-        transition: all 0.2s ease;
     }
 
-    .avatar-upload-wrapper:hover .avatar-plus-badge {
-        background: var(--accent-teal);
-        transform: scale(1.1);
-    }
-
-    /* Hide default file input completely */
     #profilePictureInput {
         display: none;
     }
@@ -146,17 +128,14 @@
         gap: 0.5rem;
     }
 
-    /* Form Controls */
-    .form-floating > .form-control,
-    .form-select {
+    .form-floating > .form-control, .form-select {
         background-color: var(--bg-deep-navy);
         border: 1px solid var(--border-navy);
         color: var(--text-light-gray);
         border-radius: 12px;
     }
 
-        .form-floating > .form-control:focus,
-        .form-select:focus {
+        .form-floating > .form-control:focus, .form-select:focus {
             background-color: var(--bg-deep-navy);
             color: var(--text-light-gray);
             border-color: var(--accent-teal);
@@ -165,13 +144,6 @@
 
     .form-floating > label {
         color: var(--text-muted);
-    }
-
-    .form-floating > .form-control:focus ~ label,
-    .form-floating > .form-control:not(:placeholder-shown) ~ label,
-    .form-select:focus ~ label,
-    .form-select:not(:placeholder-shown) ~ label {
-        color: var(--accent-teal);
     }
 
     .form-check-input {
@@ -193,11 +165,9 @@
         border: none;
         border-radius: 12px;
         padding: 0.95rem;
-        transition: all 0.22s ease;
     }
 
-        .btn-profile-gold:hover,
-        .btn-profile-gold:focus {
+        .btn-profile-gold:hover {
             background: #f5c96b !important;
             color: #0a1128 !important;
             box-shadow: 0 0 25px rgba(230, 184, 92, 0.5);
@@ -206,6 +176,12 @@
 
     textarea.form-control {
         min-height: 110px;
+    }
+
+    .pic-hint {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 8px;
     }
 
     @@media (max-width: 768px) {
@@ -221,30 +197,26 @@
 
 <div class="profile-wrapper">
     <div class="profile-card">
-        <form asp-action="Profile" method="post" enctype="multipart/form-data">
+        <form asp-controller="Home" asp-action="Profile" method="post" enctype="multipart/form-data">
             <input type="hidden" asp-for="ProfilePictureUrl" />
 
-            <!-- Immersive Banner & Avatar Header -->
             <div class="profile-cover-banner">
                 <div class="profile-avatar-container">
-
-                    <!-- Clickable Avatar with Gold Plus Badge -->
+                    @* Avatar - NO JS preview, shows saved picture. Click + to choose new file, then Save. *@
                     <label for="profilePictureInput" class="avatar-upload-wrapper" title="Click to upload profile photo">
-                        <div class="profile-avatar" id="avatarContainer">
+                        <div class="profile-avatar">
                             @if (!string.IsNullOrEmpty(Model?.ProfilePictureUrl))
                             {
-                                <img id="avatarPreview" src="@Model.ProfilePictureUrl" alt="Profile Photo" />
+                                <img src="@Model.ProfilePictureUrl" alt="Profile Photo" />
                             }
                             else
                             {
-                                <img id="avatarPreview" src="" alt="Profile Photo" style="display: none;" />
-                                <span id="avatarPlaceholder">✦</span>
+                                <span>✦</span>
                             }
                         </div>
                         <div class="avatar-plus-badge">+</div>
                     </label>
 
-                    <!-- Hidden File Input -->
                     <input asp-for="ProfilePicture" id="profilePictureInput" type="file" accept=".jpg,.jpeg,.png" />
 
                     <div>
@@ -252,13 +224,12 @@
                             <span class="pulse-dot-green"></span>
                             <span>Active Exhibitor</span>
                         </div>
+                        <div class="pic-hint">Click + to change photo, then Save</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Main Form Body -->
             <div class="profile-body-content">
-
                 @if (TempData["StatusMessage"] != null)
                 {
                     <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
@@ -270,10 +241,7 @@
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
                 <span asp-validation-for="ProfilePicture" class="text-danger small d-block mb-3"></span>
 
-                <!-- Section 1: Personal & Brand Info -->
-                <div class="section-title">
-                    <span>👤</span> Personal &amp; Brand Identity
-                </div>
+                <div class="section-title"><span>👤</span> Personal &amp; Brand Identity</div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
@@ -283,7 +251,6 @@
                             <span asp-validation-for="FullName" class="text-danger small"></span>
                         </div>
                     </div>
-
                     <div class="col-md-6 mb-3">
                         <div class="form-floating">
                             <input asp-for="PhoneNumber" class="form-control" placeholder="Phone" />
@@ -301,7 +268,6 @@
                             <span asp-validation-for="StudioName" class="text-danger small"></span>
                         </div>
                     </div>
-
                     <div class="col-md-6 mb-3">
                         <div class="form-floating">
                             <input asp-for="Tagline" class="form-control" placeholder="e.g. Crafting immersive culinary showcases" />
@@ -311,10 +277,7 @@
                     </div>
                 </div>
 
-                <!-- Section 2: Exhibition Category & Status -->
-                <div class="section-title mt-4">
-                    <span>🎫</span> Exhibition &amp; Availability
-                </div>
+                <div class="section-title mt-4"><span>🎫</span> Exhibition &amp; Availability</div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
@@ -332,7 +295,6 @@
                             <span asp-validation-for="MainCategory" class="text-danger small"></span>
                         </div>
                     </div>
-
                     <div class="col-md-6 mb-3">
                         <div class="form-floating">
                             <select asp-for="AvailabilityStatus" class="form-select">
@@ -359,10 +321,7 @@
                     <span asp-validation-for="Biography" class="text-danger small"></span>
                 </div>
 
-                <!-- Section 3: Preferences -->
-                <div class="section-title mt-4">
-                    <span>⚙️</span> Preferences
-                </div>
+                <div class="section-title mt-4"><span>⚙️</span> Preferences</div>
 
                 <div class="form-check mb-4">
                     <input asp-for="ReceiveEmailAlerts" class="form-check-input" />
@@ -381,22 +340,4 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        document.getElementById('profilePictureInput').addEventListener('change', function (event) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    const preview = document.getElementById('avatarPreview');
-                    const placeholder = document.getElementById('avatarPlaceholder');
-                    preview.src = e.target.result;
-                    preview.style.display = 'block';
-                    if (placeholder) {
-                        placeholder.style.display = 'none';
-                    }
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-    </script>
 }

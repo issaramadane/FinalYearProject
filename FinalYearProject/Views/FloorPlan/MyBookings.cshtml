@@ -1,0 +1,142 @@
+﻿@model List<FinalYearProject.Models.ExhibitionBoothBooking>
+@{
+    ViewData["Title"] = "My Bookings";
+    var totalPaid = Model.Sum(b => b.Booth?.Price ?? 0);
+}
+<style>
+    body {
+        background: #F5F1E9;
+    }
+
+    .book-page {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+    }
+
+    .btn-back {
+        display: inline-block;
+        margin: 1rem 0;
+        color: #263F46;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .book-total {
+        background: #263F46;
+        color: #fff;
+        border-radius: 16px;
+        padding: 1.6rem;
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+        .book-total small {
+            color: #DCE5DF;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .book-total h1 {
+            color: #fff;
+            font-size: 38px;
+            margin: 8px 0 0;
+        }
+
+            .book-total h1 span {
+                color: #C49A58;
+            }
+
+        .book-total p {
+            color: #DCE5DF;
+            margin: 8px 0 0;
+            font-size: 13px;
+        }
+
+    .book-item {
+        background: #fff;
+        border: 1px solid #E5E4DC;
+        border-radius: 14px;
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .book-item h3 {
+            margin: 0 0 4px;
+            color: #263F46;
+            font-size: 16px;
+        }
+
+        .book-item small {
+            color: #77847F;
+            font-size: 13px;
+            display: block;
+            line-height: 1.5;
+        }
+
+    .book-price {
+        font-size: 19px;
+        font-weight: 800;
+        color: #263F46;
+        white-space: nowrap;
+    }
+
+        .book-price span {
+            color: #C49A58;
+        }
+
+    .empty {
+        background: #fff;
+        border: 1px solid #E5E4DC;
+        border-radius: 14px;
+        padding: 2rem;
+        text-align: center;
+        color: #77847F;
+    }
+</style>
+
+<div class="book-page">
+    <a asp-controller="Exhibition" asp-action="Explore" class="btn-back">← Back to Explore</a>
+
+    <div class="book-total">
+        <small>📅 My Bookings - Total Paid</small>
+        <h1><span>$</span>@totalPaid.ToString("N0")</h1>
+        <p>@Model.Count booth(s) booked by you</p>
+    </div>
+
+    @if (Model.Any())
+    {
+        @foreach (var b in Model)
+        {
+            <div class="book-item">
+                <div>
+                    <h3>@b.Exhibition?.Name - Booth @b.Booth?.BoothNumber</h3>
+                    <small>@b.Booth?.BoothName • @b.Booth?.Width m × @b.Booth?.Height m • 📍 @b.Exhibition?.Location<br />Exhibitor: @(b.ExhibitorName ?? b.UserName) • Booked @b.CreatedAt.ToString("dd MMM yyyy")</small>
+                    <a asp-controller="FloorPlan" asp-action="Index" asp-route-id="@b.ExhibitionId" asp-route-view="true" style="display:inline-block;margin-top:8px;color:#263F46;font-weight:700;font-size:13px">🗺️ View Floor Plan →</a>
+                </div>
+                <div>
+                    <div class="book-price"><span>$</span>@b.Booth?.Price</div>
+                    <form asp-controller="FloorPlan" asp-action="CancelBooking" method="post" style="margin-top:8px">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="boothId" value="@b.ExhibitionBoothId" />
+                        <button type="submit" style="background:#fff;border:1px solid #FCA5A5;color:#DC2626;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer">Cancel</button>
+                    </form>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty">
+            <div style="font-size:2.5rem">📅</div>
+            <p>You haven't booked any booth yet.</p>
+            <p>Go to Explore → View Floor Plan → Book a booth.</p>
+        </div>
+    }
+</div>

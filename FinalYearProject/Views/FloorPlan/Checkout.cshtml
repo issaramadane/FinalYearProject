@@ -1,0 +1,79 @@
+﻿@model FinalYearProject.Models.ExhibitionBooth
+@{
+    ViewData["Title"] = "Checkout";
+    var ex = ViewBag.Exhibition as FinalYearProject.Models.Exhibition;
+}
+<style>
+    body {
+        background: #F5F1E9;
+    }
+
+    .pay-page {
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    .pay-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 1.6rem;
+        border: 1px solid #E5E4DC;
+    }
+
+        .pay-card input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #E5E4DC;
+            border-radius: 10px;
+            margin-top: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .pay-card label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+    .pay-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+</style>
+<div class="pay-page">
+    <a asp-controller="FloorPlan" asp-action="Index" asp-route-id="@Model.ExhibitionFloor!.ExhibitionId" asp-route-view="true" style="color:#263F46;text-decoration:none;font-weight:700">← Back</a>
+    <h1 style="color:#263F46;margin:14px 0 6px">💳 Checkout</h1>
+    <p style="color:#77847F;margin:0 0 16px">@ex?.Name - Booth @Model.BoothNumber • @Model.BoothName</p>
+
+    <div style="background:#263F46;color:#fff;border-radius:16px;padding:1.4rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div><small style="color:#DCE5DF">Total to pay</small><h2 style="margin:4px 0 0;font-size:32px">$@Model.Price</h2></div>
+        <div style="font-size:32px">🎨</div>
+    </div>
+
+    <form asp-action="Pay" asp-controller="FloorPlan" method="post" class="pay-card">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="boothId" value="@Model.Id" />
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px">@Html.ValidationSummary(false)</div>
+        }
+        <div style="margin-bottom:12px"><label>Exhibitor Name</label><input name="exhibitorName" value="@ViewBag.ExhibitorName" placeholder="Your brand name" /></div>
+        <div style="margin-bottom:12px"><label>Name on Card</label><input name="cardName" placeholder="JOHN DOE" required /></div>
+        <div style="margin-bottom:12px">
+            <label>Card Number</label>
+            <input name="cardNumber" placeholder="4242 4242 4242 4242" maxlength="19" required />
+            <small style="color:#77847F">Demo: use <b>4242 4242 4242 4242</b> • Any expiry • Any CVC</small>
+        </div>
+        <div class="pay-row" style="margin-bottom:16px">
+            <div><label>Expiry MM/YY</label><input name="expiry" placeholder="12/28" maxlength="5" required /></div>
+            <div><label>CVC</label><input name="cvc" placeholder="123" maxlength="4" required /></div>
+        </div>
+        <button type="submit" style="width:100%;background:#C49A58;color:#fff;border:none;padding:14px;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer">🔒 Pay $@Model.Price</button>
+        <p style="text-align:center;color:#77847F;font-size:12px;margin:10px 0 0">🔒 Demo payment - no real money. We only save last 4 digits.</p>
+    </form>
+</div>

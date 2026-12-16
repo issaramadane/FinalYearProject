@@ -1,0 +1,327 @@
+﻿@model FinalYearProject.Models.CreatorProfile
+@{
+    ViewData["Title"] = "Profile";
+
+    var isMyProfile = ViewBag.IsMyProfile as bool? ?? false;
+    var fallbackName = ViewBag.FallbackName as string ?? "User";
+    var published = ViewBag.PublishedExhibitions as List<FinalYearProject.Models.Exhibition> ?? new List<FinalYearProject.Models.Exhibition>();
+
+    // Use CreatorProfile FullName if exists, else fallback
+    var displayName = Model?.FullName ?? fallbackName;
+    var firstLetter = !string.IsNullOrWhiteSpace(displayName) ? displayName.Substring(0, 1).ToUpper() : "U";
+}
+<style>
+    body {
+        background: #F5F1E9;
+    }
+
+    .profile-page {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+    }
+
+    .profile-card {
+        background: #fff;
+        border: 1px solid #E5E4DC;
+        border-radius: 20px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 8px 25px rgba(38,63,70,.06);
+    }
+
+    .profile-pic {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin: 0 auto 1rem;
+        border: 4px solid #DCE5DF;
+        display: block;
+    }
+
+    .profile-avatar-fallback {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: #263F46;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 48px;
+        margin: 0 auto 1rem;
+    }
+
+    .profile-card h1 {
+        color: #263F46;
+        margin: 0;
+        font-size: 28px;
+    }
+
+    .profile-card .studio {
+        color: #C49A58;
+        font-weight: 800;
+        margin: 6px 0 0;
+        font-size: 15px;
+    }
+
+    .profile-card .tagline {
+        color: #77847F;
+        font-style: italic;
+        margin: 8px 0 0;
+    }
+
+    .profile-card .bio {
+        color: #26363A;
+        margin: 14px auto 0;
+        max-width: 550px;
+        line-height: 1.6;
+        font-size: 14px;
+    }
+
+    .profile-info {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+    }
+
+    .info-pill {
+        background: #F5F1E9;
+        border: 1px solid #E5E4DC;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        color: #263F46;
+        font-weight: 600;
+    }
+
+    .profile-stats {
+        display: flex;
+        justify-content: center;
+        gap: 32px;
+        margin-top: 1.5rem;
+        border-top: 1px solid #E5E4DC;
+        padding-top: 1.5rem;
+    }
+
+    .stat b {
+        display: block;
+        font-size: 22px;
+        color: #263F46;
+    }
+
+    .stat span {
+        font-size: 13px;
+        color: #77847F;
+    }
+
+    .badge-you {
+        background: #C49A58;
+        color: #fff;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 800;
+        margin-top: 12px;
+        display: inline-block;
+    }
+
+    .badge-public {
+        background: #DCE5DF;
+        color: #263F46;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 12px;
+        display: inline-block;
+    }
+
+    .btn-back {
+        display: inline-block;
+        margin: 1rem 0;
+        color: #263F46;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .section-title {
+        color: #263F46;
+        font-size: 20px;
+        font-weight: 800;
+        margin: 2rem 0 1rem;
+    }
+
+    .ex-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .ex-card {
+        background: #fff;
+        border: 1px solid #E5E4DC;
+        border-radius: 16px;
+        overflow: hidden;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+
+        .ex-card:hover {
+            box-shadow: 0 10px 25px rgba(38,63,70,.12);
+        }
+
+        .ex-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: #DCE5DF;
+        }
+
+        .ex-card .ex-body {
+            padding: 14px;
+        }
+
+        .ex-card h3 {
+            margin: 0 0 6px;
+            color: #263F46;
+            font-size: 16px;
+        }
+
+        .ex-card p {
+            margin: 0;
+            color: #77847F;
+            font-size: 13px;
+        }
+
+    .empty {
+        background: #fff;
+        border: 1px solid #E5E4DC;
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+        color: #77847F;
+    }
+
+
+    @@media(max-width: 600px) {
+        .ex-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="profile-page">
+    <a asp-controller="Exhibition" asp-action="Explore" class="btn-back">← Back to Explore</a>
+
+    <div class="profile-card">
+        @if (!string.IsNullOrWhiteSpace(Model?.ProfilePictureUrl))
+        {
+            <img src="@Model.ProfilePictureUrl" alt="@displayName" class="profile-pic" />
+        }
+        else
+        {
+            <div class="profile-avatar-fallback">@firstLetter</div>
+        }
+
+        <h1>@displayName</h1>
+
+        @if (Model != null)
+        {
+            @if (!string.IsNullOrWhiteSpace(Model.StudioName))
+            {
+                <div class="studio">🎨 @Model.StudioName</div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Tagline))
+            {
+                <div class="tagline">"@Model.Tagline"</div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Biography))
+            {
+                <p class="bio">@Model.Biography</p>
+            }
+
+            <div class="profile-info">
+                @if (!string.IsNullOrWhiteSpace(Model.MainCategory))
+                {
+                    <span class="info-pill">🏷️ @Model.MainCategory</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.AvailabilityStatus))
+                {
+                    <span class="info-pill">🟢 @Model.AvailabilityStatus</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.PhoneNumber))
+                {
+                    <span class="info-pill">📞 @Model.PhoneNumber</span>
+                }
+            </div>
+
+        }
+        else
+        {
+            <p style="color:#77847F;margin-top:10px">This user hasn't set up their Creator Profile yet.</p>
+        }
+
+        @if (isMyProfile)
+        {
+            <div><span class="badge-you">This is you</span></div>
+        }
+        else
+        {
+            <div><span class="badge-public">🔒 Public Profile - View Only</span></div>
+        }
+
+        <div class="profile-stats">
+            <div class="stat"><b>@ViewBag.TotalExhibitions</b><span>Exhibitions</span></div>
+            <div class="stat"><b>@ViewBag.TotalLikes</b><span>Likes Received</span></div>
+            <div class="stat"><b>@ViewBag.TotalComments</b><span>Comments Received</span></div>
+        </div>
+
+        @if (isMyProfile)
+        {
+            <div style="margin-top: 1.5rem">
+                <a asp-controller="Home" asp-action="Profile" style="background: #263F46; color: #fff; padding: 10px 20px; border-radius: 10px; text-decoration: none; font-weight: 700;">✏️ Edit My Profile</a>
+            </div>
+        }
+    </div>
+
+    <h2 class="section-title">Published Exhibitions by @displayName</h2>
+
+    @if (published.Any())
+    {
+        <div class="ex-grid">
+            @foreach (var ex in published)
+            {
+                <a asp-controller="FloorPlan" asp-action="Index" asp-route-id="@ex.Id" asp-route-view="true" class="ex-card">
+                    @if (!string.IsNullOrWhiteSpace(ex.ImageUrl))
+                    {
+                        <img src="@ex.ImageUrl" alt="@ex.Name" />
+                    }
+                    else
+                    {
+                        <div style="height: 180px; display: flex; align-items: center; justify-content: center; font-size: 3rem; background: #DCE5DF;">🎨</div>
+                    }
+                    <div class="ex-body">
+                        <h3>@ex.Name</h3>
+                        <p>📍 @ex.Location</p>
+                        <p>📅 @ex.StartDate.ToString("dd MMM yyyy")</p>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty">
+            <div style="font-size: 2.5rem;">🎨</div>
+            <p>@displayName hasn't published any exhibitions yet.</p>
+        </div>
+    }
+</div>

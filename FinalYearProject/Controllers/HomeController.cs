@@ -1,4 +1,3 @@
-
 using System.Diagnostics;
 using FinalYearProject.Data;
 using FinalYearProject.Models;
@@ -29,9 +28,11 @@ namespace FinalYearProject.Controllers
             _environment = environment;
         }
 
+        // DASHBOARD
+        [HttpGet]
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction("Index", "Exhibition");
         }
 
         public IActionResult Privacy()
@@ -39,11 +40,13 @@ namespace FinalYearProject.Controllers
             return View();
         }
 
-        // GET: /Home/Profile
+        // GET: /Home/Profile - Shows Views/Home/Profile.cshtml
+        // This is the "Edit My Profile" page
         [HttpGet]
         public async Task<IActionResult> Profile()
         {
             var userId = _userManager.GetUserId(User);
+            if (userId == null) return Challenge();
 
             var profile = await _context.CreatorProfiles
                 .FirstOrDefaultAsync(p => p.UserId == userId);
@@ -70,7 +73,7 @@ namespace FinalYearProject.Controllers
             return View(model);
         }
 
-        // POST: /Home/Profile
+        // POST: /Home/Profile - Saves Views/Home/Profile.cshtml form
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Profile(ProfileViewModel model)
@@ -81,6 +84,7 @@ namespace FinalYearProject.Controllers
             }
 
             var userId = _userManager.GetUserId(User);
+            if (userId == null) return Challenge();
 
             var profile = await _context.CreatorProfiles
                 .FirstOrDefaultAsync(p => p.UserId == userId);
@@ -91,13 +95,11 @@ namespace FinalYearProject.Controllers
                 {
                     UserId = userId
                 };
-
                 _context.CreatorProfiles.Add(profile);
             }
 
-            // Handle profile picture upload
-            if (model.ProfilePicture != null &&
-                model.ProfilePicture.Length > 0)
+            // Handle profile picture upload - ONLY if new file chosen
+            if (model.ProfilePicture != null && model.ProfilePicture.Length > 0)
             {
                 var uploadsFolder = Path.Combine(
                     _environment.WebRootPath,
@@ -107,23 +109,25 @@ namespace FinalYearProject.Controllers
                 Directory.CreateDirectory(uploadsFolder);
 
                 var uniqueFileName = Guid.NewGuid().ToString()
-                    + Path.GetExtension(model.ProfilePicture.FileName);
+                    + Path.GetExtension(model.ProfilePicture.FileName).ToLower();
 
-                var filePath = Path.Combine(
-                    uploadsFolder,
-                    uniqueFileName);
+                var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
-                using (var fileStream = new FileStream(
-                    filePath, FileMode.Create))
+                using (var fileStream = new FileStream(filePath, FileMode.Create))
                 {
                     await model.ProfilePicture.CopyToAsync(fileStream);
                 }
 
-                profile.ProfilePictureUrl =
-                    "/images/profiles/" + uniqueFileName;
+                profile.ProfilePictureUrl = "/images/profiles/" + uniqueFileName;
+            }
+            else
+            {
+                // FIXED: Keep old picture if no new file uploaded
+                // Before, if you saved without choosing a picture, the hidden field
+                // was ignored and on a new profile it would stay null - this keeps it
+                profile.ProfilePictureUrl = model.ProfilePictureUrl ?? profile.ProfilePictureUrl;
             }
 
-            // Transfer data from ViewModel to CreatorProfile
             profile.FullName = model.FullName;
             profile.PhoneNumber = model.PhoneNumber;
             profile.StudioName = model.StudioName;
@@ -136,22 +140,19 @@ namespace FinalYearProject.Controllers
 
             await _context.SaveChangesAsync();
 
-            TempData["StatusMessage"] =
-                "Your profile has been saved successfully.";
+            TempData["StatusMessage"] = "Your profile has been saved successfully.";
 
             return RedirectToAction(nameof(Profile));
         }
 
+        // Error
         [AllowAnonymous]
-        [ResponseCache(Duration = 0,
-            Location = ResponseCacheLocation.None,
-            NoStore = true)]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
             return View(new ErrorViewModel
             {
-                RequestId = Activity.Current?.Id
-                    ?? HttpContext.TraceIdentifier
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
             });
         }
     }

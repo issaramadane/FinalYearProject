@@ -1,0 +1,671 @@
+﻿@model FinalYearProject.Models.ExhibitionFloor
+@{
+    ViewData["Title"] = "Floor Plan";
+    var booths = Model.Booths?.ToList() ?? new List<FinalYearProject.Models.ExhibitionBooth>();
+    var selectedId = Context.Request.Query["selectedId"].ToString();
+    var selected = booths.FirstOrDefault(b => b.Id.ToString() == selectedId)
+                ?? booths.FirstOrDefault(b => b.BoothNumber == "B12")
+                ?? booths.FirstOrDefault();
+    var availableCount = booths.Count(b => b.Status == "Available");
+    var exhibitionName = ViewBag.ExhibitionName as string ?? "Floor Plan";
+    var isReadOnly = ViewBag.IsReadOnly ?? false;
+    var isPublished = ViewBag.IsPublished ?? false;
+    var myBookedIds = ViewBag.MyBookedBoothIds as List<int> ?? new List<int>();
+    var scale = 12;
+}
+@Html.AntiForgeryToken()
+<style>
+    .fp-wrap {
+        display: grid;
+        grid-template-columns: 300px minmax(0,1fr) 320px;
+        gap: 16px;
+        font-family: Inter, Arial, sans-serif;
+        align-items: start;
+        width: 100%;
+    }
+
+    .fp-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 1px 6px rgba(0,0,0,.07);
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .fp-search {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+    }
+
+    .fp-booth-item {
+        display: flex;
+        gap: 10px;
+        padding: 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        border: 1px solid transparent;
+        text-decoration: none;
+        color: #111;
+    }
+
+        .fp-booth-item:hover, .fp-booth-item.active {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+    .fp-badge {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #fff;
+        font-size: 12px;
+        flex-shrink: 0;
+    }
+
+    .fp-scroll {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        max-height: 620px;
+        overflow-x: scroll !important;
+        overflow-y: scroll !important;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #f1f5f9;
+        padding: 12px;
+        cursor: grab;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: #94a3b8 #e2e8f0;
+    }
+
+        .fp-scroll::-webkit-scrollbar {
+            height: 12px;
+            width: 12px;
+        }
+
+        .fp-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+            border: 2px solid #f1f5f9;
+        }
+
+        .fp-scroll::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+
+    .fp-map-wrap {
+        position: relative;
+        display: inline-block;
+        padding: 28px 0 0 28px;
+        min-width: max-content;
+    }
+
+    .fp-map-label-top {
+        position: absolute;
+        top: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 12px;
+        font-weight: 800;
+        color: #111;
+        background: #fff;
+        padding: 2px 10px;
+        border: 1px solid #111;
+        border-radius: 20px;
+        white-space: nowrap;
+        z-index: 6;
+    }
+
+    .fp-map-label-left {
+        position: absolute;
+        left: -8px;
+        top: 50%;
+        transform: translateY(-50%) rotate(-90deg);
+        transform-origin: center;
+        font-size: 12px;
+        font-weight: 800;
+        color: #111;
+        background: #fff;
+        padding: 2px 10px;
+        border: 1px solid #111;
+        border-radius: 20px;
+        white-space: nowrap;
+        z-index: 6;
+    }
+
+    .fp-map {
+        position: relative;
+        background: #f8fafc;
+        background-image: linear-gradient(to right, rgba(0,0,0,.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,.06) 1px, transparent 1px);
+        background-size: 12px 12px;
+        border: 3px solid #000;
+        overflow: hidden;
+        touch-action: none;
+        box-sizing: content-box;
+    }
+
+    .fp-corner {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        background: #000;
+        z-index: 5;
+        pointer-events: none;
+    }
+
+        .fp-corner.tl {
+            top: -3px;
+            left: -3px;
+            border-radius: 0 0 6px 0;
+        }
+
+        .fp-corner.tr {
+            top: -3px;
+            right: -3px;
+            border-radius: 0 0 0 6px;
+        }
+
+        .fp-corner.bl {
+            bottom: -3px;
+            left: -3px;
+            border-radius: 0 6px 0 0;
+        }
+
+        .fp-corner.br {
+            bottom: -3px;
+            right: -3px;
+            border-radius: 6px 0 0 0;
+        }
+
+    .fp-booth {
+        position: absolute;
+        border-radius: 6px;
+        padding: 4px;
+        font-size: 11px;
+        cursor: grab;
+        text-align: center;
+        border: 2px solid transparent;
+        color: #111;
+        user-select: none;
+        z-index: 2;
+    }
+
+        .fp-booth:active {
+            cursor: grabbing;
+        }
+
+        .fp-booth.dragging {
+            z-index: 10;
+            box-shadow: 0 10px 25px rgba(0,0,0,.25);
+            opacity: .9;
+        }
+
+        .fp-booth.overlap {
+            border-color: #dc2626 !important;
+            background: #fee2e2 !important;
+        }
+
+        .fp-booth.readonly {
+            cursor: pointer !important;
+        }
+
+        .fp-booth.Available {
+            background: #dcfce7;
+            border-color: #86efac;
+        }
+
+        .fp-booth.Pending {
+            background: #fef3c7;
+            border-color: #fcd34d;
+        }
+
+        .fp-booth.Booked {
+            background: #fee2e2;
+            border-color: #fca5a5;
+        }
+
+        .fp-booth.Selected {
+            border-color: #4f46e5 !important;
+            box-shadow: 0 0 0 2px #4f46e5;
+        }
+
+    .fp-detail {
+        background: #15803d;
+        color: #fff;
+        padding: 18px;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .fp-btn {
+        display: block;
+        width: 100%;
+        background: #4f46e5;
+        color: #fff;
+        border: none;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 700;
+        margin-top: 12px;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .fp-filter {
+        padding: 6px 12px;
+        border-radius: 20px;
+        border: 1px solid #e5e7eb;
+        background: #fff;
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+        .fp-filter.active {
+            background: #4f46e5;
+            color: #fff;
+        }
+
+    .fp-hint {
+        font-size: 12px;
+        color: #111;
+        margin-top: 8px;
+    }
+
+    .hall-box {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+        display: flex;
+        gap: 12px;
+        align-items: end;
+        flex-wrap: wrap;
+    }
+
+    .hall-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+        margin-bottom: 4px;
+    }
+
+    .hall-field input {
+        padding: 9px 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 9px;
+        width: 130px;
+        font-weight: 700;
+    }
+
+    .hall-save {
+        background: #111;
+        color: #fff;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 9px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+        .hall-save:hover {
+            background: #4f46e5;
+        }
+
+    .scroll-controls {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+    }
+
+        .scroll-controls button {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+            .scroll-controls button:active {
+                background: #111;
+                color: #fff;
+            }
+
+    @@media (max-width:1000px) {
+        .fp-wrap {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+    <div style="display:flex;gap:10px;align-items:center">
+        <div style="width:32px;height:32px;background:#7c3aed;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800">M</div>
+        <b style="font-size:18px">Maharat</b>
+        <span style="color:#64748b">Explore &rsaquo; @exhibitionName</span>
+        <span style="background:#dcfce7;color:#15803d;padding:4px 10px;border-radius:20px;font-size:12px">@Model.HallName &middot; @Model.Width x @Model.Length m</span>
+        @if (isPublished)
+        {
+            <span style="background:#dcfce7;color:#15803d;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700">✅ Published</span>
+        }
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        @if (!isReadOnly)
+        {
+            @if (!isPublished)
+            {
+                <form asp-action="Publish" asp-controller="FloorPlan" method="post" style="margin:0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.ExhibitionId" />
+                    <button type="submit" style="background:#15803d;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer">🚀 Publish</button>
+                </form>
+            }
+            else
+            {
+                <form asp-action="Unpublish" asp-controller="FloorPlan" method="post" style="margin:0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.ExhibitionId" />
+                    <button type="submit" style="background:#fff;border:1px solid #e5e7eb;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer">Unpublish</button>
+                </form>
+                <a href="@Url.Action("Index", "FloorPlan", new { id = Model.ExhibitionId, view = "true" })" target="_blank" style="background:#111;color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px">👀 Preview as visitor</a>
+            }
+            <form asp-action="AddBooth" asp-controller="FloorPlan" method="post" style="margin:0">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="floorId" value="@Model.Id" />
+                <button type="submit" style="background:#263F46;color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer">+ Add Booth</button>
+            </form>
+        }
+        else
+        {
+            <span style="background:#eef2ff;color:#4f46e5;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700">👀 Viewing shared floor plan - Click a booth to book it</span>
+        }
+    </div>
+</div>
+
+@if (!isReadOnly)
+{
+    <form asp-action="SaveFloor" asp-controller="FloorPlan" method="post" class="hall-box">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="hall-field" style="flex:1;min-width:180px">
+            <label>Hall Name</label>
+            <input name="hallName" value="@Model.HallName" style="width:100%" placeholder="Main Hall" required />
+        </div>
+        <div class="hall-field">
+            <label>Hall Width (m)</label>
+            <input name="width" type="number" min="1" max="500" step="0.5" value="@Model.Width" required />
+        </div>
+        <div class="hall-field">
+            <label>Hall Length (m)</label>
+            <input name="length" type="number" min="1" max="500" step="0.5" value="@Model.Length" required />
+        </div>
+        <button type="submit" class="hall-save">Save Hall Size</button>
+        <span style="font-size:12px;color:#64748b">Each exhibition has its own hall.</span>
+    </form>
+}
+
+<div class="fp-wrap">
+    <div class="fp-card">
+        <b>Search booth or exhibitor</b>
+        <input id="searchBox" class="fp-search" placeholder="e.g. B12 or Olive House" onkeyup="filterList()" />
+        <p style="color:#64748b;font-size:13px;margin:10px 0">@availableCount available &middot; sorted by price</p>
+        <div id="boothList">
+            @foreach (var b in booths)
+            {
+                <a href="@Url.Action("Index", "FloorPlan", new { id = Model.ExhibitionId, selectedId = b.Id, view = isReadOnly ? "true" : null })"
+                   class="fp-booth-item @(selected?.Id == b.Id ? "active" : "")"
+                   data-search="@(b.BoothNumber + " " + b.BoothName + " " + b.ExhibitorName + " " + b.Category)">
+                    <span class="fp-badge" style="background:@(b.Status == "Available" ? "#22c55e" : b.Status == "Pending" ? "#f59e0b" : "#dc2626")">@b.BoothNumber</span>
+                    <span style="flex:1">
+                        <b style="display:block;font-size:13px">@b.BoothType &middot; @b.Width x @b.Height m</b>
+                        <span style="font-size:12px;color:#64748b">@b.Category - @(b.BoothName ?? b.ExhibitorName)</span>
+                    </span>
+                    <span style="text-align:right">
+                        <b style="display:block;font-size:13px">$@b.Price</b>
+                        <span style="font-size:11px;color:@(b.Status == "Available" ? "#15803d" : "#b91c1c")">@b.Status</span>
+                    </span>
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="fp-card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <span class="fp-filter active">Available &middot; @availableCount</span>
+            <span class="fp-filter">Pending &middot; @booths.Count(b => b.Status == "Pending")</span>
+            <span class="fp-filter">@Model.HallName</span>
+            <span style="margin-left:auto;font-size:12px;color:#64748b">↔ Scroll left/right &nbsp; ↕ Scroll up/down</span>
+        </div>
+
+        <div class="fp-scroll" id="floorScroll">
+            <div class="fp-map-wrap">
+                <div class="fp-map-label-top">⬌ @Model.Width m wide</div>
+                <div class="fp-map-label-left">↕ @Model.Length m long</div>
+                <div class="fp-map" id="floorMap" style="width:@((int)(Model.Width * scale))px; height:@((int)(Model.Length * scale))px;">
+                    <div class="fp-corner tl"></div>
+                    <div class="fp-corner tr"></div>
+                    <div class="fp-corner bl"></div>
+                    <div class="fp-corner br"></div>
+                    @foreach (var b in booths)
+                    {
+                        var left = (int)(b.PositionX * scale);
+                        var top = (int)(b.PositionY * scale);
+                        var w = (int)(b.Width * scale);
+                        var h = (int)(b.Height * scale);
+                        <div class="fp-booth @b.Status @(selected?.Id == b.Id ? "Selected" : "") @(isReadOnly ? "readonly" : "")"
+                             data-id="@b.Id" data-x="@b.PositionX" data-y="@b.PositionY" data-w="@b.Width" data-h="@b.Height"
+                             data-url="@Url.Action("Index", "FloorPlan", new { id = Model.ExhibitionId, selectedId = b.Id, view = isReadOnly ? "true" : null })"
+                             style="left:@(left)px; top:@(top)px; width:@(w)px; height:@(h)px;"
+                             title="@b.BoothNumber - @(isReadOnly ? "Click to view & book" : "Drag to move, Click to select")">
+                            <b style="display:block;pointer-events:none">@b.BoothNumber</b>
+                            <span style="background:@(b.Status == "Booked" ? "#dc2626" : "#111");color:#fff;padding:1px 5px;border-radius:4px;font-size:10px;pointer-events:none">@(b.ExhibitorName ?? b.BoothName)</span>
+                        </div>
+                    }
+                    <div style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid #111;padding:2px 12px;border-radius:10px;font-size:11px;font-weight:700;color:#111;pointer-events:none">ENTRANCE</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="scroll-controls">
+            <button type="button" onclick="scrollMap(-300,0)">← Left</button>
+            <button type="button" onclick="scrollMap(300,0)">Right →</button>
+            <button type="button" onclick="scrollMap(0,-300)">↑ Up</button>
+            <button type="button" onclick="scrollMap(0,300)">Down ↓</button>
+            <button type="button" onclick="centerOnSelected()" style="background:#111;color:#fff">🎯 Center on selected booth</button>
+            <button type="button" onclick="scrollToStart()" style="background:#eef2ff">↖ Top-Left corner</button>
+            <button type="button" onclick="scrollToEnd()" style="background:#eef2ff">↘ Bottom-Right corner</button>
+        </div>
+
+        <p style="font-size:12px;color:#111;margin-top:8px">⬛ Black corners = hall border. Booths cannot go past the black border. Each small square = 1m.</p>
+        <div class="fp-hint">@(isReadOnly ? "👀 Click a booth on the map or in the list to select it, then book it on the right →" : "✋ Drag a booth to move it &middot; Drag empty grey area to scroll &middot; Shift + wheel = left/right &middot; Click a booth to select it")</div>
+        <div id="saveMsg" style="font-size:12px;color:#15803d;height:18px;margin-top:4px"></div>
+        <div style="display:flex;gap:16px;font-size:12px;margin-top:6px;color:#64748b">
+            <span>🟩 Available</span><span>🟨 Pending</span><span>🟥 Booked</span><span>🟪 Selected</span>
+        </div>
+    </div>
+
+    @if (selected != null)
+    {
+        var isMyBooking = myBookedIds.Contains(selected.Id);
+        var isBooked = selected.Status == "Booked";
+        <div class="fp-card" style="padding:0;overflow:hidden">
+            <div class="fp-detail">
+                <span style="background:rgba(255,255,255,.2);padding:4px 10px;border-radius:20px;font-size:11px">@selected.Status</span>
+                <span style="background:rgba(255,255,255,.2);padding:4px 10px;border-radius:20px;font-size:11px;margin-left:6px">@selected.BoothType</span>
+                <h1 style="font-size:48px;margin:8px 0 0;line-height:1">@selected.BoothNumber</h1>
+            </div>
+            <div style="padding:16px">
+                <b>@selected.BoothType booth, @selected.Category</b>
+                <p style="color:#64748b;font-size:13px;margin:6px 0">@(selected.BoothName ?? selected.ExhibitorName)</p>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">
+                    <div style="border:1px solid #e5e7eb;border-radius:10px;padding:10px"><small style="color:#64748b">Size</small><b style="display:block">@selected.Width x @selected.Height m</b></div>
+                    <div style="border:1px solid #e5e7eb;border-radius:10px;padding:10px"><small style="color:#64748b">Price</small><b style="display:block">$@selected.Price</b></div>
+                    <div style="border:1px solid #e5e7eb;border-radius:10px;padding:10px"><small style="color:#64748b">Category</small><b style="display:block">@selected.Category</b></div>
+                    <div style="border:1px solid #e5e7eb;border-radius:10px;padding:10px"><small style="color:#64748b">Position</small><b style="display:block" id="posLabel">X: @selected.PositionX , Y: @selected.PositionY</b></div>
+                </div>
+                <div style="background:#eef2ff;padding:10px;border-radius:10px;font-size:12px">We hold this booth for 48 h while the organizer reviews your request.</div>
+
+                @if (!isReadOnly)
+                {
+                    <a asp-action="EditBooth" asp-controller="FloorPlan" asp-route-id="@selected.Id" class="fp-btn">Edit Booth &middot; $@selected.Price</a>
+                    @if (isBooked)
+                    {
+                        <div style="background:#fee2e2;color:#991b1b;padding:10px;border-radius:10px;font-weight:700;font-size:13px;text-align:center;margin-top:10px">❌ Booked by @(selected.ExhibitorName ?? "Someone")</div>
+                    }
+                }
+                else
+                {
+                    @* VISITOR FROM EXPLORE - CAN BOOK *@
+                    @if (isBooked)
+                    {
+                        <div style="background:#fee2e2;color:#991b1b;padding:12px;border-radius:10px;font-weight:700;font-size:13px;text-align:center;margin-top:12px">❌ Booked by @(selected.ExhibitorName ?? "Someone")</div>
+                        @if (isMyBooking)
+                        {
+                            <form asp-action="CancelBooking" asp-controller="FloorPlan" method="post" style="margin-top:10px">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="boothId" value="@selected.Id" />
+                                <button type="submit" style="width:100%;background:#DC3545;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;cursor:pointer">Cancel My Booking</button>
+                            </form>
+                        }
+                    }
+                    else
+                    {
+                        <form asp-action="BookBooth" asp-controller="FloorPlan" method="post" style="margin-top:12px">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="boothId" value="@selected.Id" />
+                            <input type="text" name="exhibitorName" placeholder="Your exhibitor / brand name (optional)" style="width:100%;padding:11px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px;box-sizing:border-box" />
+                            <button type="submit" style="width:100%;background:#C49A58;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;cursor:pointer">📅 Book This Booth &middot; $@selected.Price</button>
+                        </form>
+                        <p style="font-size:12px;color:#64748b;text-align:center;margin-top:8px">You will be the exhibitor for @selected.BoothNumber</p>
+                    }
+                }
+
+                <button type="button" onclick="centerOnSelected()" style="width:100%;background:#fff;border:1px solid #e5e7eb;padding:10px;border-radius:10px;font-weight:700;margin-top:8px;cursor:pointer">🎯 Find this booth on map</button>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    function filterList() {
+        var q = document.getElementById('searchBox').value.toLowerCase();
+        document.querySelectorAll('#boothList .fp-booth-item').forEach(function (el) {
+            el.style.display = el.getAttribute('data-search').toLowerCase().includes(q) ? 'flex' : 'none';
+        });
+    }
+    const SCALE = @scale;
+    const FLOOR_W = @Model.Width;
+    const FLOOR_L = @Model.Length;
+    const IS_READONLY = @(isReadOnly.ToString().ToLower());
+    const map = document.getElementById('floorMap');
+    const scrollBox = document.getElementById('floorScroll');
+    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+    function scrollMap(dx, dy) { scrollBox.scrollBy({ left: dx, top: dy, behavior: 'smooth' }); }
+    function scrollToStart() { scrollBox.scrollTo({ left: 0, top: 0, behavior: 'smooth' }); }
+    function scrollToEnd() { scrollBox.scrollTo({ left: scrollBox.scrollWidth, top: scrollBox.scrollHeight, behavior: 'smooth' }); }
+    function centerOnSelected() {
+        const sel = document.querySelector('.fp-booth.Selected') || document.querySelector('.fp-booth');
+        if (!sel) return;
+        scrollBox.scrollTo({ left: sel.offsetLeft - scrollBox.clientWidth / 2 + sel.offsetWidth / 2 + 28, top: sel.offsetTop - scrollBox.clientHeight / 2 + sel.offsetHeight / 2 + 28, behavior: 'smooth' });
+    }
+    window.addEventListener('load', () => { setTimeout(centerOnSelected, 100); });
+
+    scrollBox.addEventListener('wheel', e => {
+        if (e.shiftKey) { e.preventDefault(); scrollBox.scrollLeft += e.deltaY; }
+    }, { passive: false });
+
+    let isPanning = false, panStartX = 0, panStartY = 0, panScrollLeft = 0, panScrollTop = 0;
+    scrollBox.addEventListener('pointerdown', e => {
+        if (e.target.closest('.fp-booth')) return;
+        isPanning = true; panStartX = e.clientX; panStartY = e.clientY; panScrollLeft = scrollBox.scrollLeft; panScrollTop = scrollBox.scrollTop;
+        scrollBox.style.cursor = 'grabbing';
+    });
+    window.addEventListener('pointermove', e => {
+        if (!isPanning) return;
+        scrollBox.scrollLeft = panScrollLeft - (e.clientX - panStartX);
+        scrollBox.scrollTop = panScrollTop - (e.clientY - panStartY);
+    });
+    window.addEventListener('pointerup', () => { isPanning = false; scrollBox.style.cursor = 'grab'; });
+
+    let dragEl = null, startX = 0, startY = 0, origLeft = 0, origTop = 0, moved = false;
+    function checkOverlap(current) {
+        let overlap = false;
+        const cLeft = current.offsetLeft, cTop = current.offsetTop, cRight = cLeft + current.offsetWidth, cBottom = cTop + current.offsetHeight;
+        document.querySelectorAll('.fp-booth').forEach(other => {
+            if (other === current) return;
+            const oLeft = other.offsetLeft, oTop = other.offsetTop, oRight = oLeft + other.offsetWidth, oBottom = oTop + other.offsetHeight;
+            if (cLeft < oRight && cRight > oLeft && cTop < oBottom && cBottom > oTop) overlap = true;
+        });
+        current.classList.toggle('overlap', overlap);
+        return overlap;
+    }
+    document.querySelectorAll('.fp-booth').forEach(el => {
+        el.addEventListener('pointerdown', e => {
+            if (IS_READONLY) return; // visitors cannot drag, click will select
+            dragEl = el; moved = false; startX = e.clientX; startY = e.clientY; origLeft = el.offsetLeft; origTop = el.offsetTop;
+            el.classList.add('dragging'); el.setPointerCapture(e.pointerId);
+            e.stopPropagation();
+        });
+        el.addEventListener('pointermove', e => {
+            if (!dragEl || dragEl !== el) return;
+            let dx = e.clientX - startX, dy = e.clientY - startY;
+            if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+            let maxLeft = (FLOOR_W * SCALE) - el.offsetWidth;
+            let maxTop = (FLOOR_L * SCALE) - el.offsetHeight;
+            let newLeft = Math.max(0, Math.min(origLeft + dx, maxLeft));
+            let newTop = Math.max(0, Math.min(origTop + dy, maxTop));
+            el.style.left = newLeft + 'px'; el.style.top = newTop + 'px';
+            checkOverlap(el);
+            const rect = scrollBox.getBoundingClientRect();
+            if (e.clientX > rect.right - 40) scrollBox.scrollLeft += 10;
+            if (e.clientX < rect.left + 40) scrollBox.scrollLeft -= 10;
+            if (e.clientY > rect.bottom - 40) scrollBox.scrollTop += 10;
+            if (e.clientY < rect.top + 40) scrollBox.scrollTop -= 10;
+        });
+        el.addEventListener('pointerup', async e => {
+            if (IS_READONLY) {
+                window.location.href = el.dataset.url;
+                return;
+            }
+            if (!dragEl) return;
+            el.classList.remove('dragging');
+            if (!moved) { window.location.href = el.dataset.url; return; }
+            dragEl = null;
+            let newX = Math.round((el.offsetLeft / SCALE) * 2) / 2;
+            let newY = Math.round((el.offsetTop / SCALE) * 2) / 2;
+            el.style.left = (newX * SCALE) + 'px'; el.style.top = (newY * SCALE) + 'px';
+            if (checkOverlap(el)) {
+                document.getElementById('saveMsg').textContent = '❌ Overlaps another booth - move it to a free spot';
+                document.getElementById('saveMsg').style.color = '#dc2626';
+                return;
+            }
+            const form = new FormData();
+            form.append('id', el.dataset.id); form.append('x', newX); form.append('y', newY);
+            form.append('width', el.dataset.w); form.append('height', el.dataset.h);
+            form.append('__RequestVerificationToken', token);
+            document.getElementById('saveMsg').textContent = 'Saving...';
+            document.getElementById('saveMsg').style.color = '#15803d';
+            const res = await fetch('/FloorPlan/UpdatePosition', { method: 'POST', body: form });
+            if (res.ok) {
+                document.getElementById('saveMsg').textContent = '✓ Saved - Booth ' + el.querySelector('b').innerText + ' at X:' + newX + ' Y:' + newY;
+                const posLabel = document.getElementById('posLabel');
+                if (posLabel) posLabel.textContent = 'X: ' + newX + ' , Y: ' + newY;
+            } else {
+                document.getElementById('saveMsg').textContent = '❌ Could not save - outside hall or invalid size';
+                document.getElementById('saveMsg').style.color = '#dc2626';
+            }
+        });
+    });
+</script>

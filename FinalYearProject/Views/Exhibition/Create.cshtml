@@ -1,0 +1,328 @@
+﻿@model FinalYearProject.Models.Exhibition
+@{
+    ViewData["Title"] = "Create Exhibition";
+}
+<style>
+    :root {
+        --ex-bg: #F5F1E9;
+        --ex-surface: #FFFFFF;
+        --ex-primary: #263F46;
+        --ex-secondary: #DCE5DF;
+        --ex-gold: #C49A58;
+        --ex-text: #26363A;
+        --ex-muted: #77847F;
+        --ex-border: #E5E4DC;
+    }
+
+    body {
+        background: var(--ex-bg);
+    }
+
+    .create-page {
+        min-height: 100vh;
+        padding: 3rem 1.5rem;
+        color: var(--ex-text);
+    }
+
+    .create-container {
+        max-width: 850px;
+        margin: auto;
+    }
+
+    .create-header {
+        margin-bottom: 2rem;
+    }
+
+    .create-eyebrow {
+        color: var(--ex-gold);
+        font-size: .8rem;
+        font-weight: 800;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+    }
+
+    .create-title {
+        color: var(--ex-primary);
+        font-size: 2.4rem;
+        font-weight: 800;
+        margin: .5rem 0;
+    }
+
+    .create-subtitle {
+        color: var(--ex-muted);
+    }
+
+    .create-form-card {
+        background: white;
+        border: 1px solid var(--ex-border);
+        border-radius: 20px;
+        padding: 2.5rem;
+        box-shadow: 0 15px 40px rgba(38,63,70,.07);
+    }
+
+    .form-section-title {
+        color: var(--ex-primary);
+        font-size: 1.15rem;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.4rem;
+    }
+
+        .form-group label {
+            display: block;
+            color: var(--ex-primary);
+            font-weight: 700;
+            margin-bottom: .55rem;
+        }
+
+    .form-control {
+        width: 100%;
+        padding: .9rem 1rem;
+        border: 1px solid var(--ex-border);
+        border-radius: 11px;
+        color: var(--ex-text);
+        background: #FAFAF7;
+        outline: none;
+        transition: .25s;
+    }
+
+        .form-control:focus {
+            border-color: var(--ex-gold);
+            box-shadow: 0 0 0 3px rgba(196,154,88,.12);
+            background: white;
+        }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .date-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.2rem;
+    }
+
+    .text-danger {
+        color: #C0392B;
+        font-size: .82rem;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-save {
+        background: var(--ex-primary);
+        color: white;
+        border: none;
+        padding: .95rem 1.7rem;
+        border-radius: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .25s;
+    }
+
+        .btn-save:hover {
+            background: var(--ex-gold);
+            color: #172B35;
+            transform: translateY(-2px);
+        }
+
+    .btn-cancel {
+        background: var(--ex-secondary);
+        color: var(--ex-primary);
+        padding: .95rem 1.7rem;
+        border-radius: 11px;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+        .btn-cancel:hover {
+            background: #C9D8CE;
+            color: var(--ex-primary);
+        }
+    /* Picture upload */
+    .pic-preview {
+        width: 100%;
+        height: 240px;
+        border: 2px dashed #C6D0C8;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #FAFAF7;
+        margin-bottom: 12px;
+        position: relative;
+    }
+
+        .pic-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .pic-preview .placeholder {
+            font-size: 4rem;
+            text-align: center;
+        }
+
+            .pic-preview .placeholder small {
+                display: block;
+                font-size: 13px;
+                color: #77847F;
+                margin-top: 6px;
+            }
+
+    .btn-choose-pic {
+        display: inline-block;
+        background: var(--ex-primary);
+        color: #fff;
+        padding: .9rem 1.4rem;
+        border-radius: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .25s;
+    }
+
+        .btn-choose-pic:hover {
+            background: var(--ex-gold);
+            color: #172B35;
+        }
+
+    .btn-remove-pic {
+        display: none;
+        background: #fee2e2;
+        color: #dc2626;
+        border: none;
+        padding: .9rem 1.2rem;
+        border-radius: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-left: 8px;
+    }
+
+    @@media(max-width: 600px) {
+        .create-form-card {
+            padding: 1.4rem;
+        }
+
+        .date-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .create-title {
+            font-size: 2rem;
+        }
+    }
+</style>
+
+<div class="create-page">
+    <div class="create-container">
+        <div class="create-header">
+            <div class="create-eyebrow">YOUR CREATIVE SPACE</div>
+            <h1 class="create-title">Create Exhibition</h1>
+            <p class="create-subtitle">Fill in the information below to create your new exhibition.</p>
+        </div>
+
+        <div class="create-form-card">
+            @* IMPORTANT: enctype="multipart/form-data" is required for picture upload *@
+            <form asp-controller="Exhibition" asp-action="Create" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+                <h4 class="form-section-title">Exhibition Information</h4>
+
+                <div class="form-group">
+                    <label asp-for="Name">Exhibition Name</label>
+                    <input asp-for="Name" class="form-control" placeholder="Enter exhibition name" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Location">Location</label>
+                    <input asp-for="Location" class="form-control" placeholder="Enter exhibition location" />
+                    <span asp-validation-for="Location" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Description">Description</label>
+                    <textarea asp-for="Description" class="form-control" placeholder="Describe your exhibition..."></textarea>
+                </div>
+
+                @* ===== PICTURE UPLOAD - NEW ===== *@
+                <h4 class="form-section-title">Exhibition Picture</h4>
+                <div class="form-group">
+                    <label>Cover Picture</label>
+                    <div class="pic-preview" id="previewBox">
+                        <div class="placeholder" id="previewText">🎨<small>Click Choose Picture to add a cover<br />This will show in My Exhibitions + Explore feed</small></div>
+                        <img id="previewImg" style="display:none" />
+                    </div>
+                    <label for="imageFile" class="btn-choose-pic">📷 Choose Picture</label>
+                    <button type="button" id="removeBtn" class="btn-remove-pic" onclick="removeImage()">✕ Remove</button>
+                    <input type="file" id="imageFile" name="imageFile" accept="image/*" style="display:none" onchange="previewImage(this)" />
+                    <p style="font-size:12px;color:#77847F;margin-top:8px">JPG, PNG, WEBP - max 5MB. Or paste a link below instead:</p>
+                    <input asp-for="ImageUrl" class="form-control" placeholder="https://... (optional, only if you didn't upload a file)" style="margin-top:8px" />
+                    <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                </div>
+
+                <h4 class="form-section-title">Exhibition Schedule</h4>
+                <div class="date-grid">
+                    <div class="form-group">
+                        <label asp-for="StartDate">Start Date &amp; Time</label>
+                        <input asp-for="StartDate" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="StartDate" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="EndDate">End Date &amp; Time</label>
+                        <input asp-for="EndDate" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="EndDate" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a asp-controller="Exhibition" asp-action="Index" class="btn-cancel">Cancel</a>
+                    <button type="submit" class="btn-save">✦ Create Exhibition</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                // 5MB check
+                if (input.files[0].size > 5 * 1024 * 1024) {
+                    alert('Picture is too big! Please choose one under 5MB.');
+                    input.value = '';
+                    return;
+                }
+                let reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('previewImg').style.display = 'block';
+                    document.getElementById('previewText').style.display = 'none';
+                    document.getElementById('removeBtn').style.display = 'inline-block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        function removeImage() {
+            document.getElementById('imageFile').value = '';
+            document.getElementById('previewImg').style.display = 'none';
+            document.getElementById('previewImg').src = '';
+            document.getElementById('previewText').style.display = 'block';
+            document.getElementById('removeBtn').style.display = 'none';
+        }
+    </script>
+}

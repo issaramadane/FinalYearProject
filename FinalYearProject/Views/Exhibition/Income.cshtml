@@ -1,0 +1,148 @@
+﻿@model List<FinalYearProject.Models.ExhibitionBoothBooking>
+@{
+    ViewData["Title"] = "Income";
+    double totalIncome = ViewBag.TotalIncome ?? 0;
+    var byExhibition = ViewBag.ByExhibition as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+}
+<style>
+    body {
+        background: #F5F1E9;
+    }
+
+    .inc-page {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+    }
+
+    .btn-back {
+        display: inline-block;
+        margin: 1rem 0;
+        color: #263F46;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .inc-total {
+        background: #15803D;
+        color: #fff;
+        border-radius: 16px;
+        padding: 1.8rem;
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+        .inc-total small {
+            color: #D9F2E4;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .inc-total h1 {
+            color: #fff;
+            font-size: 42px;
+            margin: 8px 0 0;
+            line-height: 1;
+        }
+
+            .inc-total h1 span {
+                color: #FDE68A;
+            }
+
+        .inc-total p {
+            color: #D9F2E4;
+            margin: 8px 0 0;
+            font-size: 13px;
+        }
+
+    .inc-card {
+        background: #fff;
+        border: 1px solid #E5E4DC;
+        border-radius: 14px;
+        padding: 1.4rem;
+        margin-bottom: 12px;
+    }
+
+        .inc-card h3 {
+            margin: 0 0 4px;
+            color: #263F46;
+            font-size: 17px;
+        }
+
+        .inc-card small {
+            color: #77847F;
+            font-size: 13px;
+        }
+
+    .inc-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #F0EDE6;
+        padding: 10px 0;
+        margin-top: 10px;
+    }
+
+    .inc-price {
+        font-size: 18px;
+        font-weight: 800;
+        color: #15803D;
+        white-space: nowrap;
+    }
+
+    .empty {
+        background: #fff;
+        border: 1px solid #E5E4DC;
+        border-radius: 14px;
+        padding: 2rem;
+        text-align: center;
+        color: #77847F;
+    }
+</style>
+
+<div class="inc-page">
+    <a asp-controller="Exhibition" asp-action="Index" class="btn-back">← Back</a>
+
+    <div class="inc-total">
+        <small>💚 Total Income - Bookings In My Exhibitions</small>
+        <h1><span>$</span>@totalIncome.ToString("N0")</h1>
+        <p>@Model.Count booking(s) • Money people paid you for your booths</p>
+    </div>
+
+    @if (Model.Any())
+    {
+        @foreach (var g in byExhibition)
+        {
+            <div class="inc-card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div>
+                        <h3>@g.ExhibitionName</h3>
+                        <small>📍 @g.Location • @g.Count booth(s) booked</small>
+                    </div>
+                    <b style="color:#15803D;font-size:20px">$@(((double)g.Total).ToString("N0"))</b>
+                </div>
+                @foreach (var b in (List<FinalYearProject.Models.ExhibitionBoothBooking>)g.Bookings)
+                {
+                    <div class="inc-row">
+                        <div>
+                            <b style="color:#263F46;font-size:14px">Booth @b.Booth?.BoothNumber - @b.Booth?.BoothName</b>
+                            <small style="display:block;color:#77847F">Booked by @(b.ExhibitorName ?? b.UserName) • @b.CreatedAt.ToString("dd MMM yyyy")</small>
+                        </div>
+                        <div class="inc-price">+$@b.Booth?.Price</div>
+                    </div>
+                }
+                <a asp-controller="Exhibition" asp-action="Expenses" asp-route-id="@g.ExhibitionId" style="display:inline-block;margin-top:10px;color:#263F46;font-weight:700;font-size:13px">View Expenses for this exhibition →</a>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty">
+            <div style="font-size:2.5rem">💚</div>
+            <p>No income yet.</p>
+            <p>When someone books a booth in your exhibition, the money will appear here.</p>
+        </div>
+    }
+</div>

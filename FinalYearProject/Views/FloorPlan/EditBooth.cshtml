@@ -1,0 +1,138 @@
+﻿@model FinalYearProject.Models.ExhibitionBooth
+@{
+    ViewData["Title"] = "Edit Exhibition Booth";
+}
+<style>
+    body {
+        background: #f4f6fa;
+    }
+
+    .edit-booth-page {
+        max-width: 850px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .edit-booth-card {
+        background: white;
+        padding: 30px;
+        border-radius: 18px;
+        border: 1px solid #e3e8f0;
+        box-shadow: 0 8px 25px rgba(0,0,0,.04);
+    }
+
+        .edit-booth-card h2 {
+            font-weight: 800;
+            color: #263447;
+        }
+
+        .edit-booth-card p {
+            color: #8490a2;
+        }
+
+    .edit-booth-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-top: 25px;
+    }
+
+    .edit-field label {
+        display: block;
+        font-weight: 700;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .edit-field input, .edit-field select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #e0e5ed;
+        border-radius: 9px;
+        outline: none;
+    }
+
+        .edit-field input:focus, .edit-field select:focus {
+            border-color: #5146e5;
+        }
+
+    .edit-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+
+    .edit-save {
+        background: #5146e5;
+        color: white;
+        border: 0;
+        padding: 12px 25px;
+        border-radius: 9px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .edit-cancel {
+        background: #edf0f5;
+        color: #263447;
+        text-decoration: none;
+        padding: 12px 25px;
+        border-radius: 9px;
+        font-weight: 700;
+    }
+
+    .edit-delete {
+        background: #fee2e2;
+        color: #dc2626;
+        border: 0;
+        padding: 12px 25px;
+        border-radius: 9px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    @@media(max-width: 600px) {
+        .edit-booth-form {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+<div class="edit-booth-page">
+    <div class="edit-booth-card">
+        <h2>Edit Booth @Model.BoothNumber</h2>
+        <p>Customize the booth information, dimensions, price and category.</p>
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <form asp-controller="FloorPlan" asp-action="EditBooth" asp-route-id="@Model.Id" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <input type="hidden" asp-for="ExhibitionFloorId" />
+            <input type="hidden" asp-for="PositionX" />
+            <input type="hidden" asp-for="PositionY" />
+            <div class="edit-booth-form">
+                <div class="edit-field"><label>Booth Number</label><input asp-for="BoothNumber" required /></div>
+                <div class="edit-field"><label>Booth Name</label><input asp-for="BoothName" placeholder="e.g. Corner Premium Booth" /></div>
+                <div class="edit-field"><label>Exhibitor Name</label><input asp-for="ExhibitorName" placeholder="e.g. Olive House" /></div>
+                <div class="edit-field"><label>Booth Type</label><select asp-for="BoothType"><option>Standard</option><option>Corner</option><option>Island</option><option>Premium</option></select></div>
+                <div class="edit-field"><label>Category</label><select asp-for="Category"><option>General</option><option>Food & beverage</option><option>Handicrafts</option><option>Technology</option><option>Fashion</option><option>Art</option><option>Services</option></select></div>
+                <div class="edit-field"><label>Width (meters)</label><input asp-for="Width" type="number" min=".5" max="100" step=".5" required /></div>
+                <div class="edit-field"><label>Height / Length (meters)</label><input asp-for="Height" type="number" min=".5" max="100" step=".5" required /></div>
+                <div class="edit-field"><label>Price ($)</label><input asp-for="Price" type="number" min="0" step=".01" required /></div>
+                <div class="edit-field"><label>Booking Status</label><select asp-for="Status"><option>Available</option><option>Pending</option><option>Booked</option><option>Not for sale</option></select></div>
+                <div class="edit-field"><label>Position X (drag on map to move)</label><input value="@Model.PositionX" disabled /></div>
+                <div class="edit-field"><label>Position Y (drag on map to move)</label><input value="@Model.PositionY" disabled /></div>
+            </div>
+            <div class="edit-actions">
+                <button type="submit" class="edit-save">Save Changes</button>
+                <a asp-controller="FloorPlan" asp-action="Index" asp-route-id="@(Model.ExhibitionFloor?.ExhibitionId ?? 0)" class="edit-cancel">Cancel</a>
+            </div>
+        </form>
+        <form asp-controller="FloorPlan" asp-action="DeleteBooth" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Delete booth @Model.BoothNumber?');" style="margin-top:12px">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="edit-delete">Delete Booth</button>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

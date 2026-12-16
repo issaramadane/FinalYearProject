@@ -1,0 +1,160 @@
+﻿@model FinalYearProject.Models.Exhibition
+@{
+    ViewData["Title"] = "Expenses - " + Model.Name;
+    var boothCosts = ViewBag.BoothCosts as List<FinalYearProject.Models.BoothCostViewModel> ?? new List<FinalYearProject.Models.BoothCostViewModel>();
+    var booked = ViewBag.BookedBooths as List<FinalYearProject.Models.ExhibitionBoothBooking> ?? new List<FinalYearProject.Models.ExhibitionBoothBooking>();
+    double bookedIncome = ViewBag.BookedIncome ?? 0;
+}
+<style>
+    body {
+        background: #F5F1E9;
+    }
+
+    .exp-page {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+    }
+
+    .btn-back {
+        display: inline-block;
+        margin: 1rem 0;
+        color: #263F46;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .exp-header {
+        background: #263F46;
+        color: #fff;
+        border-radius: 16px;
+        padding: 1.8rem;
+    }
+
+        .exp-header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .exp-header p {
+            color: #DCE5DF;
+            margin: 8px 0 0;
+            font-size: 13px;
+        }
+
+        .exp-header h2 {
+            font-size: 38px;
+            margin: 12px 0 0;
+        }
+
+            .exp-header h2 span {
+                color: #C49A58;
+            }
+
+    .exp-card {
+        background: #fff;
+        border: 1px solid #E5E4DC;
+        border-radius: 14px;
+        padding: 1.4rem;
+        margin-top: 14px;
+    }
+
+    .exp-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-bottom: 1px solid #F0EDE6;
+        font-size: 14px;
+    }
+
+        .exp-row:last-child {
+            border-bottom: none;
+        }
+
+    .booth-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #F0EDE6;
+    }
+
+        .booth-row:last-child {
+            border-bottom: none;
+        }
+
+    .badge {
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .badge-booked {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+
+    .badge-avail {
+        background: #D9F2E4;
+        color: #237A4B;
+    }
+</style>
+
+<div class="exp-page">
+    <a asp-controller="Exhibition" asp-action="Index" class="btn-back">← Back to My Exhibitions</a>
+
+    <div class="exp-header">
+        <h1>💰 @Model.Name</h1>
+        <p>@ViewBag.HallName • Room: @ViewBag.RoomLength m × @ViewBag.RoomWidth m × @ViewBag.RoomHeight m = @ViewBag.RoomArea m² • @ViewBag.BoothCount booths</p>
+        <h2><span>$</span>@(((double)ViewBag.Total).ToString("N0"))</h2>
+        <p>Total cost for this exhibition</p>
+    </div>
+
+    @if (booked.Any())
+    {
+        <div style="background:#D9F2E4;border:1px solid #A7E8C0;border-radius:14px;padding:1.2rem;margin-top:14px">
+            <b style="color:#237A4B">✅ Booked Income: $@bookedIncome.ToString("N0") from @booked.Count booth(s) booked</b>
+            @foreach (var b in booked)
+            {
+                <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:#237A4B">
+                    <span>Booth @b.Booth?.BoothNumber - @(b.ExhibitorName ?? b.UserName)</span>
+                    <b>$@b.Booth?.Price</b>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="exp-card">
+        <h3 style="margin:0 0 10px;color:#263F46">📐 Breakdown</h3>
+        <div class="exp-row"><span>🏠 Room Rent - @ViewBag.RoomArea m² × $@ViewBag.BaseRate / m²</span><b>$@(((double)ViewBag.BaseRent).ToString("N0"))</b></div>
+        <div class="exp-row"><span>🪧 Booths - @ViewBag.BoothCount booths × $@ViewBag.BoothRate / m²</span><b>$@(((double)ViewBag.TotalBoothCost).ToString("N0"))</b></div>
+        <div class="exp-row"><span>💡 Services - @ViewBag.RoomArea m² × $@ViewBag.ServicesRate / m²</span><b>$@(((double)ViewBag.Services).ToString("N0"))</b></div>
+        <div class="exp-row" style="font-size:16px"><span><b>TOTAL</b></span><b style="color:#C49A58">$@(((double)ViewBag.Total).ToString("N0"))</b></div>
+    </div>
+
+    <div class="exp-card">
+        <h3 style="margin:0 0 10px;color:#263F46">🪧 Booths</h3>
+        @if (boothCosts.Any())
+        {
+            @foreach (var b in boothCosts)
+            {
+                var isBooked = b.Status == "Booked";
+                <div class="booth-row">
+                    <div>
+                        <b style="color:#263F46">@b.BoothNumber - @b.BoothName</b>
+                        <small style="display:block;color:#77847F">@b.Width m × @b.Length m = @b.Area m² • @b.BoothType • @b.Category</small>
+                    </div>
+                    <div style="text-align:right">
+                        <b style="color:#263F46">$@b.Cost.ToString("N0")</b>
+                        <span class="badge @(isBooked ? "badge-booked" : "badge-avail")" style="display:block;margin-top:4px">@b.Status</span>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <p style="color:#77847F">No booths yet. Add booths in Floor Plan.</p>
+        }
+    </div>
+</div>
